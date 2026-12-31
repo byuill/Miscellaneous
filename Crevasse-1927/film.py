@@ -92,7 +92,7 @@ class Film:
             d.text((x, 172), 'Flow through the breach', font=font(28, True), fill=ink); d.line((a, c, b, c), fill=(255, 255, 255, 120), width=2); F = self.flow; d.line([(X(p), Y(q)) for p, q in F if p <= self.days], fill=(255, 255, 255, 150), width=3); m = day * 1.0
             if t >= START and k > 0:
                 d.line([(X(p), Y(q)) for p, q in zip(self.day[:k], self.q[:k])] + [(X(day), Y(np.interp(day, self.day, self.q)))], fill=(240, 128, 72, 255), width=6)
-            q = np.interp(day, self.day, self.q) if t >= START else 0; d.text((a, c + 14), f'Model: {round(q, -2):,.0f} m³/s', font=font(28, True), fill=(250, 158, 108, 255)); d.text((b, c + 14), 'White: measured in 1927', font=font(24), fill=soft, anchor='ra')
+            q = np.interp(day, self.day, self.q) if t >= START else 0; d.text((a, c + 14), f'Model: {round(q, -2):,.0f} m³/s', font=font(28, True), fill=(250, 158, 108, 255)); d.text((b, c + 14), 'White: 1927 record', font=font(24), fill=soft, anchor='ra')
         else:
             d.text((x, 62), 'What the flood left behind', font=font(40, True), fill=ink); d.text((x, 120), 'Thickness of the 1927 mud', font=font(28), fill=soft); a, b = x, W - 76
             for q in range(int(b - a)):
@@ -118,7 +118,7 @@ def main():
             if START <= a.still - n / FPS < FLOOD:
                 m.tracers(m.at((a.still - n / FPS - START) / (FLOOD - START) * m.days), 1)
         m.frame(a.still).save(a.film); return
-    out = Path(a.film); tmp = out.with_name(out.stem + '-part.mp4'); w = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-c:v', 'libx264', '-crf', '20', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', str(tmp)], stdin=subprocess.PIPE)
+    out = Path(a.film); tmp = out.with_name(out.stem + '-part.mp4'); w = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-c:v', 'libx264', '-crf', '22', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', str(tmp)], stdin=subprocess.PIPE)
     for n in range(int(END * FPS)):
         w.stdin.write(m.frame(n / FPS).tobytes())
     w.stdin.close(); assert w.wait() == 0; tmp.rename(out)
