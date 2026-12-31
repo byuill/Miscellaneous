@@ -23,7 +23,7 @@ DEFAULT = dict(
     sediment=0.80, sand=.10, silt=0.34, floc=0.20,                                           # kg/m3 in the river; shares; the rest is loose clay
     silt_ws=7.9e-04, floc_ws=1.3e-4, clay_ws=1e-6, sand_ws=6e-3, mud_tc=0.19, mud_rate=1e-3,   # m/s; N/m2; kg/m2/s
     soil_tc=2., soil_rate=1e-3, sand_scale=1.,
-    breach=False, width=2000., first=305., blasted=1000., blast_start=2., blast_days=10., floor=2.5, deepest=1., widen=20., deepen=.2, hold=1.5, widest=2500., river=.75)          # m; m a day; m/s
+    breach=False, width=2000., first=305., blasted=1000., blast_start=2., blast_days=10., floor=2.5, deepest=1., widen=20., deepen=.2, hold=1.5, widest=2500., river=.8)          # m; m a day; m/s
 
 
 def case(**changes):
