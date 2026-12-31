@@ -3,7 +3,7 @@
 ## The 1927 event
 - Day, J., Cable, J., Lane, R., Kemp, G. (2016). Sediment deposition at the Caernarvon crevasse during the Great Mississippi Flood of 1927. *Water* 8(2):38. https://doi.org/10.3390/w8020038 — cores, area, mass, flow
 - Khalifa, A., Meselhe, E., Hu, K., Day, J., Allison, M. (2025). The Great Mississippi River Flood of 1927: morphodynamic analysis of the Caernarvon crevasse event. *Estuarine, Coastal and Shelf Science* 318:109234. https://doi.org/10.1016/j.ecss.2025.109234 — Delft3D model, open access
-- Khalifa, A. (2024). 1927 Delft3D Model. Zenodo, CC BY 4.0. https://doi.org/10.5281/zenodo.12639858 — model files; **not downloaded or checked yet**
+- Khalifa, A. (2024). 1927 Delft3D Model. Zenodo, CC BY 4.0. https://doi.org/10.5281/zenodo.12639858 — model files; the 1927 ground, levees and flow record used here come from it
 - Cable, J., Day, J., Kemp, P. (2012). The 1927 crevasse at Caernarvon (slides). https://mississippiriverdelta.org/wp-content/blogs.dir/75/files/2012/11/1927-Crevasse-at-Caernarvon.pdf
 - 64 Parishes. Great Flood of 1927. https://64parishes.org/entry/great-flood-of-1927
 - WWL-TV. The great flood of 1927 changed Louisiana. https://www.wwltv.com/article/news/90-years-ago-the-great-flood-of-1927-changed-louisiana/289-612915394

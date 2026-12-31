@@ -1,9 +1,13 @@
 # The 1927 crevasses below New Orleans: which model should we build?
 
-Research notes for a presentation on crevassing in the lowermost Mississippi during the 1927 flood. No full model has been built yet. The small calculations in `screening.py` are done by hand formulas, to see what is possible and what is interesting.
+**Option 1, "Blast to splay", is now built: see [MODEL.md](MODEL.md).** The rest of this page is the research that led to it, kept as written, with corrections marked.
 
 | File | What it holds |
 |---|---|
+| [`MODEL.md`](MODEL.md) | the model, how it compares with the cores, how to run it |
+| `splay.py`, `splay.c` | the model |
+| `cores.py`, `figures.py`, `film.py`, `make_ground.py` | core readings, figure, animation, 1927 ground |
+| `data/` | 1927 ground, river level and cores |
 | `README.md` | the options and a recommendation |
 | `facts-1927.csv` | dates, flows, widths and deposits, with sources and conflicts |
 | `screening.py`, `screening.json` | quick checks on the published numbers |
@@ -44,7 +48,7 @@ A **virtual core** goes with any of these: click a point and see the layers the 
 1. **The published numbers fit together.** Mean flow over 108 days gives the published 7.3 × 10¹⁰ m³. Deposit over load gives 56–75% trapped, against 55–75% published. Average thickness comes to 22 cm.
 2. **The width matters.** Sources say both 1 km and 2 km. The mean flow needs about 2.8 m of water above the breach floor if it was 1 km wide, or 1.7 m if it was 2 km wide (free flow assumed).
 3. **Dynamite probably made most of the opening.** A Dutch dike formula gives only about 80–600 m after 108 days with no blasting. But Bonnet Carré reached 7,000 ft in 1849 with no dynamite reported, so that formula may not suit the Mississippi. This is a good question for the talk.
-4. **Settling alone does not explain the cores.** If mud only settled as the water spread, it would be metres thick beside the breach and about 12 cm thick at 7 km. The thickest core is 42 cm, about 7 km out. Fast water probably carried mud past the breach, so the model has to pick mud up as well as drop it. The mud mix in this calculation is assumed.
+4. **Settling alone does not explain the cores.** If mud only settled as the water spread, it would be metres thick beside the breach and about 12 cm thick at 7 km. The thickest core is 42 cm. The paper's text puts it about 7 km out, but its plot shows 3.5 km. *Correction: Figure 3c also shows thickness falling steadily with distance, so the settling curve is less wrong than it first looked.* Fast water probably carried mud past the breach, so the model has to pick mud up as well as drop it. The mud mix in this calculation is assumed.
 
 ![settling](figures/settling.png)
 
@@ -66,6 +70,6 @@ Run time is an estimate: about 9 hours a run on this kind of two-core machine, o
 
 - Width (1 or 2 km) and duration (80 or 108 days) disagree between sources. Run both.
 - The 1927 ground is the weakest input. Marsh height changes where thin water goes.
-- No core table was found in text form. Thickness may have to be read off the map in Day et al., or asked for.
+- No core table was found. The values were read off the plots in Day et al. (`cores.py`).
 - Nothing has been found yet on Junior's width, flow or deposit. The 1927 weather report (Monthly Weather Review Supplement 29) and Corps flow records for 1924–1930 are the places to look.
 - About 10,000 people were moved out of St. Bernard and Plaquemines before the blasting. A talk that shows this as an animation should say so.

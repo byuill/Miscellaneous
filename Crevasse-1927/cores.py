@@ -33,8 +33,8 @@ def places():
 
 
 def density(d):
-    """Dry density (kg/m3) of the layer at Figure 3 distance d: their six cores, held at 980 closer in."""
-    k = np.polyfit(DENSITY[2:, 0], np.log(DENSITY[2:, 1]), 1); return np.minimum(980, 1000 * np.exp(np.polyval(k, d)))
+    """Dry density (kg/m3) of the layer at Figure 3 distance d: their six cores, held at 980 closer in and 238 farther out."""
+    k = np.polyfit(DENSITY[2:, 0], np.log(DENSITY[2:, 1]), 1); return np.clip(1000 * np.exp(np.polyval(k, d)), 238, 980)
 
 
 def mineral(d):

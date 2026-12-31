@@ -1,4 +1,5 @@
 import math
+import os
 import shutil
 import subprocess
 import sys
@@ -25,7 +26,7 @@ def solve(folder, z, level, n, dx, days, live=None, flow=0., cells=(), sediment=
             np.asarray(a, 'f4').tofile(f)
         for a in (live, np.zeros((ny, nx + 1)), np.zeros((ny + 1, nx))):
             np.asarray(a, 'u1').tofile(f)
-    subprocess.run([str(splay.program()), str(folder / 's.txt'), str(folder / 'g.bin'), str(folder / 'o')], check=True, stdout=subprocess.DEVNULL); a = np.fromfile(folder / 'o.end', 'f4').reshape(-1, ny, nx)
+    subprocess.run([str(splay.program()), str(folder / 's.txt'), str(folder / 'g.bin'), str(folder / 'o')], check=True, stdout=subprocess.DEVNULL, env=dict(os.environ, OMP_NUM_THREADS='1')); a = np.fromfile(folder / 'o.end', 'f4').reshape(-1, ny, nx)
     return dict(z=a[0], h=a[2], soil=a[3], fast=a[5], bed=a[6:], log=np.loadtxt(folder / 'o.log', ndmin=2))
 
 
