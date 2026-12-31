@@ -1,0 +1,23 @@
+place,item,value,unit,source,note
+Caernarvon,levee first dynamited,1927-04-29,date,64 Parishes,"ten days of blasting with 39 tons of dynamite"
+Caernarvon,river mile,81,mile above Head of Passes,Day 2016,"about 22 km downriver of New Orleans"
+Caernarvon,peak flow,9254,m3/s,Day 2016,"64 Parishes gives 250000 ft3/s = 7080 m3/s"
+Caernarvon,mean flow,7800,m3/s,Day 2016,
+Caernarvon,water volume,7.3e10,m3,Day 2016,"matches mean flow x 108 days"
+Caernarvon,duration,108,days,Day 2016,"CONFLICT: Khalifa 2025 models 80 days"
+Caernarvon,breach width,2,km,Day 2016,"CONFLICT: Cable slides say about 1 km; newspapers of 30 April and 2 May 1927 say 1000 ft blown at first"
+Caernarvon,suspended sediment,500-675,mg/L,Day 2016,"Khalifa 2025: Carrollton measurements in 1927 ranged 200-1200 mg/L"
+Caernarvon,sediment entering,3.63e10-4.91e10,kg,Day 2016,"Cable slides: about 5.2e10 kg"
+Caernarvon,deposit mass,2.74e10,kg,Day 2016,
+Caernarvon,deposit area,130,km2,Day 2016,
+Caernarvon,deposit thickness,2-42,cm,Day 2016,"thickest about 7 km out near Lake Lery; seen in 23 cores out to 12 km"
+Caernarvon,share of sediment trapped,55-75,%,Day 2016,
+Caernarvon,clay layer dry density,0.98,g/cm3,Day 2016,"0.22-1.00; lower farther from the river"
+Caernarvon,depth of layer today,24-55,cm below surface,Day 2016,
+Caernarvon,scour hole,not evident,,Day 2016,"water in the breach path was less than 2 m deep"
+New Orleans,peak stage,21,ft,Day 2016,"21 April 1927; the paper converts this to 6.9 m but 21 ft is 6.4 m - check the gauge record"
+Junior,levee broken,1927-04-23,date,NOAA photo wea00744,"struck by the steamship Inspector; river mile 55, right bank"
+Bayou des Glaises,levee broken,1927-05-12 to 1927-05-13,date,WWL-TV; St. Landry history page,"Avoyelles Parish"
+Melville,levee broken,1927-05-17,date,64 Parishes,"Atchafalaya River"
+Bonnet Carre,crevasse width in 1849,7000,ft,USACE New Orleans District,"flowed more than six months; useful comparison"
+Bonnet Carre,splay area,70,km2,"Estuarine Coastal Shelf Sci. S027277141730896X","late 1800s; 2000-6500 m3/s"
