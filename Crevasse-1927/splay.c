@@ -1,0 +1,202 @@
+/* Water, mud and sand spreading from a levee breach. 2D shallow water on square cells.
+
+   Water:    staggered scheme that conserves momentum (Stelling and Duinmeijer, 2003), wetting and drying.
+   Sediment: any number of classes, carried by the water, dropped at their settling speed and picked up above a critical push.
+             Class 0 is sand (Engelund and Hansen, 1967). The others are mud (Partheniades, 1965).
+             Below the new mud lies the 1927 marsh soil, which can erode too.
+   Plants:   slow the water (n) but shelter the ground (only the bare-soil part, nskin, pushes on the mud).
+   Breach:   either a given flow, or a flow worked out from the river level, with the opening widening and deepening.
+   Bed changes are multiplied by `speedup` and the river record is squeezed by the same factor.
+
+   usage: splay settings.txt ground.bin out     ->  out.frames out.log out.end                                             */
+#include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#ifdef _OPENMP
+#include <omp.h>
+#endif
+#define G 9.81
+#define RHO 1000.0
+#define DRY 0.01
+#define NS 6
+#define NT 600
+#define EVERY 4          /* water steps for each sediment step */
+typedef float real;
+
+static int nx_, ny_, ns_, nt, no, mode;
+static double dx, speedup, days, every, cfl, edge;
+static double ws[NS], tc[NS], rate[NS], dens[NS], inflow[NS], soil_tc, soil_rate, soil_dens, d50, sand_scale;
+static double T[NT], QT[NT], ST[NT];
+static double W0, Wblast, blast_start, blast_days, zb0, zbmin, kw, kz, uc, Wmax;
+
+static double pick(const double *y, double t) {
+    if (t <= T[0]) return y[0];
+    for (int k = 1; k < nt; k++) if (t <= T[k]) return y[k - 1] + (y[k] - y[k - 1]) * (t - T[k - 1]) / (T[k] - T[k - 1]);
+    return y[nt - 1];
+}
+/* new speed at a face from the slope of the water, the momentum brought by the flow (upwind) and the drag */
+static inline real face(real old, real L, real R, real sill, real depth, real ql, real qr, real qb, real qt, real um, real up, real ub, real ua, real w, real n, real dt, real dx) {
+    real up_ = old > 0 ? L : R, hf = (old == 0 ? fmaxf(L, R) : up_) - sill, other = fmaxf(L, R) - sill; hf = hf < (real)DRY ? other : hf;
+    real hb = fmaxf(depth, (real)DRY), hs = fmaxf(hf, (real)DRY);
+    real a = fmaxf(ql, 0) * (old - um) + fminf(qr, 0) * (up - old) + fmaxf(qb, 0) * (old - ub) + fminf(qt, 0) * (ua - old);
+    real new = (old - dt * ((real)G * (R - L) / dx + a / (hb * dx))) / (1 + dt * (real)G * n * n * sqrtf(old * old + w * w) / (hs * cbrtf(hs)));
+    return hf < (real)DRY ? 0 : new;
+}
+static void *get(size_t n, size_t s) { void *p = calloc(n, s); if (!p) { fprintf(stderr, "out of memory\n"); exit(1); } return p; }
+static void need(int ok, const char *what) { if (!ok) { fprintf(stderr, "bad settings: %s\n", what); exit(1); } }
+
+int main(int argc, char **argv) {
+    need(argc == 4, "usage: splay settings.txt ground.bin out");
+    FILE *f = fopen(argv[1], "r"); need(f != NULL, "settings file");
+    need(fscanf(f, "%d %d %lf %lf %lf %lf %lf %lf", &nx_, &ny_, &dx, &speedup, &days, &every, &cfl, &edge) == 8, "first line");
+    need(fscanf(f, "%d %lf %lf", &ns_, &d50, &sand_scale) == 3 && ns_ <= NS, "classes"); const int nx = nx_, ny = ny_, ns = ns_;
+    for (int s = 0; s < ns; s++) need(fscanf(f, "%lf %lf %lf %lf %lf", ws + s, tc + s, rate + s, dens + s, inflow + s) == 5, "a class");
+    need(fscanf(f, "%lf %lf %lf", &soil_tc, &soil_rate, &soil_dens) == 3, "soil");
+    need(fscanf(f, "%d %lf %lf %lf %lf %lf %lf %lf %lf %lf %lf", &mode, &W0, &Wblast, &blast_start, &blast_days, &zb0, &zbmin, &kw, &kz, &uc, &Wmax) == 11, "breach");
+    need(fscanf(f, "%d", &nt) == 1 && nt <= NT && nt > 1, "record");
+    for (int k = 0; k < nt; k++) need(fscanf(f, "%lf %lf %lf", T + k, QT + k, ST + k) == 3, "record row");
+    need(fscanf(f, "%d", &no) == 1, "opening");
+    int *open_c = get(no + 1, sizeof(int)); double *open_s = get(no + 1, sizeof(double));                                  /* cell, distance from the middle of the opening */
+    for (int k = 0; k < no; k++) need(fscanf(f, "%d %lf", open_c + k, open_s + k) == 2, "opening cell");
+    fclose(f);
+
+    size_t N = (size_t)nx * ny, NU = (size_t)(nx + 1) * ny, NV = (size_t)nx * (ny + 1);
+    real *z = get(N, 4), *man = get(N, 4), *skin = get(N, 4), *h = get(N, 4), *u = get(NU, 4), *v = get(NV, 4), *un = get(NU, 4), *vn = get(NV, 4), *qx = get(NU, 4), *qy = get(NV, 4);
+    real *z0 = get(N, 4), *hold = get(N, 4), *ax = get(NU, 4), *ay = get(NV, 4), *mu = get(NU, 4), *mv = get(NV, 4), *owed = get(N * ns, 4), *lev = get(N, 4), *C = (real *)get(N * ns + 2 * nx, 4) + nx, *Cn = (real *)get(N * ns + 2 * nx, 4) + nx, *bed = get(N * ns, 4), *soil = get(N, 4), *lim = get(N, 4), *src = get(N, 4), *top = get(N, 4), *fast = get(N, 4);
+    unsigned char *live = get(N, 1), *bu = get(NU, 1), *bv = get(NV, 1);                                                    /* live: 0 off, 1 land or water, 2 held at the sea level */
+    f = fopen(argv[2], "rb"); need(f != NULL, "ground file");
+    need(fread(z, 4, N, f) == N && fread(man, 4, N, f) == N && fread(skin, 4, N, f) == N && fread(lev, 4, N, f) == N && fread(live, 1, N, f) == N && fread(bu, 1, NU, f) == NU && fread(bv, 1, NV, f) == NV, "ground is too short"); fclose(f);
+    for (int j = 0; j < ny; j++) for (int i = 0; i < nx; i++) if ((i == 0 || j == 0 || i == nx - 1 || j == ny - 1) && live[j * nx + i] == 1) live[j * nx + i] = 0;      /* the outer ring is wall or sea */
+    for (size_t c = 0; c < N; c++) { h[c] = live[c] ? fmax(0, lev[c] - z[c]) : 0; lev[c] = z[c] + h[c]; z0[c] = z[c]; hold[c] = h[c]; }
+    for (int j = 1; j < ny - 1; j++) for (int i = 1; i < nx; i++) { size_t r = (size_t)j * nx + i; mu[(size_t)j * (nx + 1) + i] = !bu[(size_t)j * (nx + 1) + i] && live[r] && live[r - 1]; }
+    for (int j = 1; j < ny; j++) for (int i = 1; i < nx - 1; i++) { size_t e = (size_t)j * nx + i; mv[e] = !bv[e] && live[e] && live[e - nx]; }
+    char name[4096]; snprintf(name, sizeof name, "%s.frames", argv[3]); FILE *fr = fopen(name, "wb"); snprintf(name, sizeof name, "%s.log", argv[3]); FILE *lg = fopen(name, "w"); need(fr && lg, "output");
+    fprintf(lg, "# day flow width floor river tail water_in water_store sed_in_kg sed_bed_kg sed_water_kg sed_out_kg soil_lost_kg fastest\n");
+
+    double t = 0, end = days * 86400 / speedup, next = 0, nextlog = 0, W = W0, zb = zb0, Q = 0, tail = 0, river = 0, vin = 0, sin_ = 0, sout = 0; long step = 0;
+    double umax = 1, since = 0; for (size_t c = 0; c < N; c++) umax = fmax(umax, 1 + sqrt(G * h[c]));
+    while (1) {
+        double day = t * speedup / 86400;
+        /* ---- the breach ---- */
+        river = pick(ST, day); double have = 0, sum = 0; int m = 0;
+        for (int k = 0; k < no; k++) if (fabs(open_s[k]) <= fmax(W / 2, dx * .6)) { sum += z[open_c[k]] + h[open_c[k]]; m++; }
+        need(m > 0, "no cells in the opening"); tail = sum / m;
+        if (mode == 0) Q = pick(QT, day);
+        else {
+            double H = river - zb, Ht = tail - zb;
+            have = H > 0 ? 1.7 * W * pow(H, 1.5) : 0; if (Ht > 0 && H > 0) have *= pow(fmax(0, 1 - pow(fmin(1, Ht / H), 1.5)), .385);
+            Q += (have - Q) * fmin(1, .05);                                                                                  /* smooths the link between breach and marsh */
+        }
+        if (t >= next || t >= end) {
+            fwrite(&day, 8, 1, fr); double b[3] = {Q, W, zb}; fwrite(b, 8, 3, fr); fwrite(h, 4, N, fr);
+            for (int k = 0; k < 2; k++) {                                                                                   /* speed east, then north */
+                for (long c = 0; c < (long)N; c++) { int i = c % nx, j = c / nx; lim[c] = h[c] <= .05 ? 0 : k ? .5 * (v[c] + v[c + nx]) : .5 * (u[j * (nx + 1) + i] + u[j * (nx + 1) + i + 1]); }
+                fwrite(lim, 4, N, fr);
+            }
+            for (size_t c = 0; c < N; c++) { double a = 0; for (int s = 0; s < ns; s++) a += C[s * N + c]; lim[c] = a; } fwrite(lim, 4, N, fr);
+            for (size_t c = 0; c < N; c++) { double a = 0; for (int s = 0; s < ns; s++) a += bed[s * N + c]; lim[c] = a; } fwrite(lim, 4, N, fr); fwrite(soil, 4, N, fr); fflush(fr); next += every * 86400 / speedup;
+        }
+        if (t >= nextlog || t >= end) {
+            double store = 0, b = 0, wtr = 0, lost = 0;
+            for (size_t c = 0; c < N; c++) if (live[c] == 1) { store += h[c]; lost += soil[c]; for (int s = 0; s < ns; s++) { b += bed[s * N + c]; wtr += C[s * N + c] * h[c]; } }
+            fprintf(lg, "%.4f %.1f %.1f %.3f %.3f %.3f %.5e %.5e %.5e %.5e %.5e %.5e %.5e %.3f\n", day, Q, W, zb, river, tail, vin * speedup, store * dx * dx, sin_ * speedup, b * dx * dx, wtr * dx * dx * speedup, sout * speedup, lost * dx * dx, umax); fflush(lg); nextlog += .25 * 86400 / speedup;
+        }
+        if (t >= end) break;
+        if (mode == 1) {                                                                                                     /* widen by blasting, then by the water itself */
+            double H = fmax(river - zb, .1), sp = Q / (W * fmax(.67 * H, fmin(H, tail - zb))), over = fmax(0, sp / uc - 1);
+            double step_days = cfl * dx / umax * speedup / 86400;
+            W = fmin(Wmax, W + step_days * ((day >= blast_start && day < blast_days ? (Wblast - W0) / (blast_days - blast_start) : 0) + kw * over)); zb = fmax(zbmin, zb - step_days * kz * over);
+        }
+        double dt = fmin(cfl * dx / umax, end - t + 1e-9);
+
+        /* ---- speeds ---- */
+        const real dtf = dt, dxf = dx, kf = dt / dx;
+        #pragma omp parallel for schedule(static)
+        for (long c = 0; c < (long)N; c++) lev[c] = z[c] + h[c];
+        #pragma omp parallel for schedule(static)
+        for (int j = 1; j < ny - 1; j++) {
+            const size_t e = (size_t)j * (nx + 1), r = (size_t)j * nx; const int m1 = nx + 1;
+            #pragma omp simd
+            for (int i = 1; i < nx; i++)
+                un[e + i] = mu[e + i] * face(u[e + i], lev[r + i - 1], lev[r + i], fmaxf(z[r + i - 1], z[r + i]), .5f * (h[r + i - 1] + h[r + i]), .5f * (qx[e + i - 1] + qx[e + i]), .5f * (qx[e + i] + qx[e + i + 1]), .5f * (qy[r + i - 1] + qy[r + i]), .5f * (qy[r + i - 1 + nx] + qy[r + i + nx]),
+                                           u[e + i - 1], u[e + i + 1], u[e + i - m1], u[e + i + m1], .25f * (v[r + i - 1] + v[r + i] + v[r + i - 1 + nx] + v[r + i + nx]), .5f * (man[r + i - 1] + man[r + i]), dtf, dxf);
+        }
+        #pragma omp parallel for schedule(static)
+        for (int j = 1; j < ny; j++) {
+            const size_t e = (size_t)j * nx, l = e - nx, ul = (size_t)(j - 1) * (nx + 1), ur = ul + nx + 1, up = e + nx;
+            #pragma omp simd
+            for (int i = 1; i < nx - 1; i++)
+                vn[e + i] = mv[e + i] * face(v[e + i], lev[l + i], lev[e + i], fmaxf(z[l + i], z[e + i]), .5f * (h[l + i] + h[e + i]), .5f * (qy[l + i] + qy[e + i]), .5f * (qy[e + i] + qy[up + i]), .5f * (qx[ul + i] + qx[ur + i]), .5f * (qx[ul + i + 1] + qx[ur + i + 1]),
+                                           v[l + i], v[up + i], v[e + i - 1], v[e + i + 1], .25f * (u[ul + i] + u[ur + i] + u[ul + i + 1] + u[ur + i + 1]), .5f * (man[l + i] + man[e + i]), dtf, dxf);
+        }
+        real *sw = u; u = un; un = sw; sw = v; v = vn; vn = sw;
+
+        /* ---- flow through each face; a cell never gives more than it holds ---- */
+        #pragma omp parallel for schedule(static)
+        for (int j = 1; j < ny - 1; j++) { const size_t e = (size_t)j * (nx + 1), r = (size_t)j * nx;
+            #pragma omp simd
+            for (int i = 1; i < nx; i++) qx[e + i] = u[e + i] * fmaxf(0, (u[e + i] > 0 ? lev[r + i - 1] : lev[r + i]) - fmaxf(z[r + i - 1], z[r + i])); }
+        #pragma omp parallel for schedule(static)
+        for (int j = 1; j < ny; j++) { const size_t e = (size_t)j * nx, l = e - nx;
+            #pragma omp simd
+            for (int i = 1; i < nx - 1; i++) qy[e + i] = v[e + i] * fmaxf(0, (v[e + i] > 0 ? lev[l + i] : lev[e + i]) - fmaxf(z[l + i], z[e + i])); }
+        #pragma omp parallel for schedule(static)
+        for (int j = 0; j < ny; j++) { const size_t c = (size_t)j * nx, e = (size_t)j * (nx + 1);
+            #pragma omp simd
+            for (int i = 0; i < nx; i++) { real o = kf * (fmaxf(0, -qx[e + i]) + fmaxf(0, qx[e + i + 1]) + fmaxf(0, -qy[c + i]) + fmaxf(0, qy[c + i + nx])), has = .999f * h[c + i]; lim[c + i] = live[c + i] == 2 || o <= has ? 1 : has / fmaxf(o, 1e-20f); } }
+        #pragma omp parallel for schedule(static)
+        for (int j = 1; j < ny - 1; j++) { const size_t e = (size_t)j * (nx + 1), r = (size_t)j * nx;
+            #pragma omp simd
+            for (int i = 1; i < nx; i++) { qx[e + i] *= qx[e + i] > 0 ? lim[r + i - 1] : lim[r + i]; ax[e + i] += qx[e + i] * kf; } }
+        #pragma omp parallel for schedule(static)
+        for (int j = 1; j < ny; j++) { const size_t e = (size_t)j * nx;
+            #pragma omp simd
+            for (int i = 1; i < nx - 1; i++) { qy[e + i] *= qy[e + i] > 0 ? lim[e + i - nx] : lim[e + i]; ay[e + i] += qy[e + i] * kf; } }
+
+        /* ---- the water level ---- */
+        for (int k = 0; k < no; k++) src[open_c[k]] += fabs(open_s[k]) <= fmax(W / 2, dx * .6) ? Q / m / (dx * dx) * dt : 0;
+        real big = 0;
+        #pragma omp parallel for schedule(static) reduction(max : big)
+        for (int j = 1; j < ny - 1; j++) { const size_t c = (size_t)j * nx, e = (size_t)j * (nx + 1);
+            #pragma omp simd reduction(max : big)
+            for (int i = 1; i < nx - 1; i++) {
+                real H = fmaxf(0, h[c + i] + kf * (qx[e + i] - qx[e + i + 1] + qy[c + i] - qy[c + i + nx])); h[c + i] = live[c + i] == 1 ? H : h[c + i];
+                real sp = H > (real)DRY ? sqrtf((real)G * H) + .5f * fmaxf(fabsf(u[e + i] + u[e + i + 1]), fabsf(v[c + i] + v[c + i + nx])) : 0; big = fmaxf(big, sp); } }
+        for (int k = 0; k < no; k++) if (fabs(open_s[k]) <= fmax(W / 2, dx * .6)) h[open_c[k]] += Q / m / (dx * dx) * dt;
+        for (int s = 0; s < ns; s++) sin_ += Q * inflow[s] * dt;
+        vin += Q * dt; umax = fmax(big, .5) * 1.05; t += dt; since += dt; step++; need(isfinite(umax), "the run blew up");
+
+        /* ---- every few steps: sediment moves with the water passed since last time, then the ground answers ---- */
+        if (step % EVERY && t < end && t < next && t < nextlog) continue;
+        double out = 0; const real D = since, S = speedup;
+        #pragma omp parallel for schedule(static) reduction(+ : out)
+        for (int j = 0; j < ny; j++) for (int i = 0; i < nx; i++) {
+            size_t c = (size_t)j * nx + i, e = (size_t)j * (nx + 1) + i; if (!live[c]) continue;
+            real fw = ax[e], fe = ax[e + 1], fs = ay[c], fn = ay[c + nx], H = h[c], old = hold[c]; if (old == 0 && H == 0 && fw == 0 && fe == 0 && fs == 0 && fn == 0) continue;
+            if (live[c] == 2) {                                                                                              /* open water edge: level held, sediment leaves */
+                for (int s = 0; s < ns; s++) { real *K = C + s * N; out += fmaxf(fw, 0) * K[c - 1] - fminf(fe, 0) * (i < nx - 1 ? K[c + 1] : 0) + fmaxf(fs, 0) * K[c - nx] - fminf(fn, 0) * (j < ny - 1 ? K[c + nx] : 0); Cn[s * N + c] = 0; }
+                continue;
+            }
+            real a = .5f * (u[e] + u[e + 1]), b = .5f * (v[c] + v[c + nx]), U2 = a * a + b * b, sp = sqrtf(U2), hh = fmaxf(H, .05f), root = cbrtf(hh), push = H > .05f ? (real)(RHO * G) * skin[c] * skin[c] * U2 / root : 0;
+            real all = 0; for (int s = 0; s < ns; s++) all += bed[s * N + c];
+            real cover = fminf(1, all / 5.f), dz = 0;                                                                       /* 5 kg/m2 (about 6 mm) of new mud hides the soil */
+            top[c] = fmaxf(top[c], push); fast[c] = fmaxf(fast[c], sp);
+            for (int s = 0; s < ns; s++) {
+                real *K = C + s * N, mass = K[c] * old + src[c] * (real)inflow[s] + (fw > 0 ? fw * K[c - 1] : fw * K[c]) - (fe > 0 ? fe * K[c] : fe * K[c + 1]) + (fs > 0 ? fs * K[c - nx] : fs * K[c]) - (fn > 0 ? fn * K[c] : fn * K[c + nx]);
+                real pickup, fall = ws[s], here = bed[s * N + c], share = all > 0 ? here / all : 0; owed[s * N + c] += fminf(mass, 0); mass = fmaxf(mass, 0);
+                if (s == 0) { real ch = root / (skin[c] * skin[c]), qs = H > .05f ? .05f * U2 * U2 * sp / (sqrtf(G) * ch * sqrtf(ch) * (real)(1.65 * 1.65 * d50)) * (real)sand_scale : 0, ceq = sp > 0 ? 2650 * qs / (sp * hh) : 0; fall *= 2; pickup = fall * ceq * share; }
+                else pickup = push > (real)tc[s] ? (real)rate[s] * (push / (real)tc[s] - 1) * share : 0;
+                pickup = fminf(pickup, here / (D * S));
+                real c1 = H > (real)DRY ? (mass + D * pickup) / (H + D * fall) : 0, down = H > (real)DRY ? fall * c1 * D : mass + D * pickup, change = (down - D * pickup) * S;
+                bed[s * N + c] = fmaxf(0, here + change); dz += change / (real)dens[s]; Cn[s * N + c] = c1;
+            }
+            real cut = push > (real)soil_tc ? (real)soil_rate * (push / (real)soil_tc - 1) * (1 - cover) * D * S : 0; soil[c] += cut; dz -= cut / (real)soil_dens;      /* old soil is mostly peat: tracked, not added to the mud */
+            z[c] += dz;
+        }
+        sout += out * dx * dx; since = 0; memcpy(hold, h, N * 4); memset(ax, 0, NU * 4); memset(ay, 0, NV * 4); memset(src, 0, N * 4);
+        real *cs = C; C = Cn; Cn = cs;
+    }
+    snprintf(name, sizeof name, "%s.end", argv[3]); FILE *fe = fopen(name, "wb"); need(fe != NULL, "output"); fwrite(z, 4, N, fe); fwrite(z0, 4, N, fe); fwrite(h, 4, N, fe); fwrite(soil, 4, N, fe); fwrite(top, 4, N, fe); fwrite(fast, 4, N, fe); fwrite(bed, 4, N * ns, fe); fclose(fe);
+    fclose(fr); fclose(lg); printf("%ld steps\n", step); return 0;
+}
