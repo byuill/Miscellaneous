@@ -1,0 +1,29 @@
+{
+ "Closed in 1927": {
+  "marsh_2011_km2": 272.36,
+  "above_sea_2011_km2": 86.48,
+  "mean_ground_2011_m": -0.16683194041252136,
+  "mud_in_kg": 28172800000.0,
+  "mud_kept_upper_basin_kg": 21503084544.0,
+  "dredged_kg": 0.0,
+  "shoal_lower_river_m": 0.005
+ },
+ "Left alone": {
+  "marsh_2011_km2": 273.12,
+  "above_sea_2011_km2": 100.8,
+  "mean_ground_2011_m": -0.09575048089027405,
+  "mud_in_kg": 54239300000.0,
+  "mud_kept_upper_basin_kg": 43248648192.0,
+  "dredged_kg": 0.0,
+  "shoal_lower_river_m": 0.0288
+ },
+ "Kept open by dredging": {
+  "marsh_2011_km2": 275.72,
+  "above_sea_2011_km2": 186.76,
+  "mean_ground_2011_m": 0.1630506068468094,
+  "mud_in_kg": 295540000000.0,
+  "mud_kept_upper_basin_kg": 143319302144.0,
+  "dredged_kg": 72566400000.0,
+  "shoal_lower_river_m": 0.2085
+ }
+}

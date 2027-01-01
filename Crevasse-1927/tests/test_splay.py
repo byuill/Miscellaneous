@@ -19,7 +19,7 @@ STILL = [(6e-3, .15, 1e-3, 1590, 0.), (5e-4, .15, 1e-3, 850, 0.)]
 def solve(folder, z, level, n, dx, days, live=None, flow=0., cells=(), sediment=STILL, soil=(99, 0, 152), edge=0., every=None, soil_n=None, speedup=1.):
     """Runs the solver on any ground, with a steady flow into the given cells."""
     ny, nx = z.shape; live = np.ones(z.shape, 'u1') if live is None else live; man = np.broadcast_to(np.float32(n), z.shape); folder = Path(folder)
-    rows = [f'{nx} {ny} {dx} {speedup} {days} {every or days} .45 {edge}', f'{len(sediment)} 9e-5 1', *(' '.join(map(str, k)) for k in sediment), ' '.join(map(str, soil)), '0 1e9 0 0 0 0 0 0 0 1 1e9', '2', f'0 {flow} 0', f'{days} {flow} 0', str(max(1, len(cells))), *(f'{c} 0' for c in (cells or [nx * (ny // 2) + 1]))]
+    rows = [f'{nx} {ny} {dx} {speedup} {days} {every or days} .45 {edge}', f'{len(sediment)} 9e-5 1', *(' '.join(map(str, k)) for k in sediment), ' '.join(map(str, soil)), '0 1e9 0 0 0 0 0 0 0 1 1e9', '0 0 1 0 1 1e9 1 0 0 1 1 .08 1 2.5 -99 0', '2', f'0 {flow} 0 1', f'{days} {flow} 0 1', str(max(1, len(cells))), *(f'{c} 0' for c in (cells or [nx * (ny // 2) + 1]))]
     (folder / 's.txt').write_text('\n'.join(rows))
     with open(folder / 'g.bin', 'wb') as f:
         for a in (z, man, man if soil_n is None else np.full(z.shape, soil_n), np.broadcast_to(level, z.shape)):
@@ -59,6 +59,14 @@ def test_mud_stays_down_below_the_critical_push_and_lifts_above_it(tmp_path):
     for q in (.2, 1.5):
         r = solve(tmp_path, z, 1., .02, 50., 1., live, q * 200, [60 * j + 1 for j in range(1, 5)], [(6e-3, .15, 1e-3, 1590, 0.), (5e-4, .15, 1e-3, 850, .3)], edge=1., soil_n=.018); left.append(r['bed'][1][2, 10:50].mean() / r['log'][-1, 8])
     assert left[1] < .1 * left[0]
+
+
+@gcc
+def test_no_mud_is_lost_over_years_and_a_dredged_breach_keeps_flowing(tmp_path):
+    flow = {}
+    for name, more in (('alone', {}), ('kept', dict(cut=5., floor=-5., deepest=-5., first=400., blasted=400., widen=0., deepen=0., keep=1500.))):
+        splay.run(tmp_path / name, 1, years=True, cell=200., speedup=400., days=1100., frame=550., **more); l = np.loadtxt(tmp_path / name / 'out.log'); end = l[-1]; assert (end[9] + end[10] + end[11] + end[16]) / end[8] == pytest.approx(1, abs=.01); flow[name] = l[l[:, 0] > 730, 1].max()
+    assert flow['kept'] > 3 * flow['alone'] and flow['kept'] > 200
 
 
 def test_cores_follow_the_paper():

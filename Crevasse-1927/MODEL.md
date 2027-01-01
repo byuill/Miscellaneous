@@ -1,5 +1,7 @@
 # Blast to splay: a model of the 1927 Caernarvon crevasse
 
+**Next:** [what if nobody had closed it?](FUTURES.md)
+
 The model starts with the first charge on April 29, 1927 and runs for 80 days. Water breaks through the levee, the opening grows, and mud spreads over the marsh. The result is checked against the cores of Day et al. (2016).
 
 ![result](figures/splay-1927.png)
@@ -8,12 +10,12 @@ The model starts with the first charge on April 29, 1927 and runs for 80 days. W
 
 | | Model | 1927 |
 |---|---|---|
-| Mud left behind | 1.6 × 10¹⁰ kg | 1.5 × 10¹⁰ kg from the cores (worked out here); 2.7 × 10¹⁰ published |
-| Area with more than 2 cm | 158 km² | about 130 km² |
-| Highest flow | 7,500 m³/s, day 16 | 9,260 m³/s, day 19 |
-| Water let through | 3.0 × 10¹⁰ m³ | 3.2 × 10¹⁰ m³ (the record in Tulane's files) |
+| Mud left behind | 1.8 × 10¹⁰ kg | 1.5 × 10¹⁰ kg from the cores (worked out here); 2.7 × 10¹⁰ published |
+| Area with more than 2 cm | 180 km² | about 130 km² |
+| Highest flow | 7,800 m³/s, day 16 | 9,260 m³/s, day 19 |
+| Water let through | 3.3 × 10¹⁰ m³ | 3.2 × 10¹⁰ m³ (the record in Tulane's files) |
 | Final width | 1.2 km | 1 to 2 km, depending on the source |
-| Core by core | typical miss 7 cm, match (correlation) 0.75 | 27 cores, 0 to 42 cm |
+| Core by core | typical miss 8 cm, match (correlation) 0.75 | 27 cores, 0 to 42 cm |
 
 **What it gets right:** the total, the area, the thinning with distance, and the rise and fall of the flow.
 
@@ -21,11 +23,13 @@ The model starts with the first charge on April 29, 1927 and runs for 80 days. W
 
 - **Single cores.** The settings were chosen from 42 test runs using all the cores. When only half the cores were used to choose, the other half were missed by 11 cm, no better than guessing the average (10 cm).
 - **One core carries much of the match.** Without the 42 cm core the correlation falls from 0.75 to 0.47.
-- **The middle and east.** The model leaves 1 to 5 cm where several cores near Lake Lery have 10 to 18 cm.
+- **The middle and east.** The model leaves 1 to 6 cm where several cores near Lake Lery have 10 to 18 cm.
 - **Close to the breach.** Two-thirds of the model's mud lies within 4 km of the breach, about half a metre thick. There are only two cores there, so that part is hardly tested.
-- **Late flow.** After day 40 the model lets through less than was measured.
+- **The thickest spot.** The model puts 60 cm where the thickest core has 42.
 
 **Which flow record?** Day et al. give 7,800 m³/s on average over 108 days, more than twice the water in Tulane's record. Run with that, the same settings leave 3.9 × 10¹⁰ kg, over twice what the cores hold. The settings were tuned to the smaller record, so this is a hint in its favour, not proof.
+
+**Changed on December 31, 2026.** Two errors near the breach were fixed: sand was carried too weakly there, and water crossed the opening too slowly. The flow now follows the record better, above all after day 40. The cores are matched slightly less well (typical miss 8 cm, was 7), because the settings were not tuned again.
 
 ## How it works
 
@@ -51,7 +55,7 @@ River mud 0.80 kg/m³; silt 34% settling at 0.8 mm/s; clumped clay 20%; marsh dr
 
 ## Checks
 
-`python -m pytest tests` runs nine: a dam break against the exact answer, steady flow against Manning's formula, mud settling along a channel, mud staying or lifting with the push of the water, no mud lost, the core readings against the paper's own fitted line, and wrong settings refused.
+`python -m pytest tests` runs ten: a dam break against the exact answer, steady flow against Manning's formula, mud settling along a channel, mud staying or lifting with the push of the water, no mud lost over a day or over years, the core readings against the paper's own fitted line, and wrong settings refused.
 
 ## Run it
 
