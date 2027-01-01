@@ -1,0 +1,82 @@
+# Could a vessel have plugged the Junior crevasse?
+
+An illustrative OpenFOAM model of the 1927 levee break at Junior, Louisiana (river mile 55), with different vessels trying to fill the hole.
+
+On April 23, 1927 the steamship *Inspector* lost control and put her bow through the levee. The pilot tried to hold her there as a plug. The current swung her stern around and the hole got bigger.
+
+**Draft, January 1, 2027. The grid check is not finished, and the slides are not rebuilt yet.**
+
+| Vessel | Water still getting through |
+|---|---|
+| None | 100% |
+| Harbor tug, swept through and stranded | 73% |
+| River barge, afloat, then sunk | 70%, then 37% |
+| *Inspector*, bow in, banks give way (firm banks: 62%) | 60% |
+| Ship laid side on, afloat, then sunk | 27%, then 16% |
+
+The flow is the average over the last 40 seconds of each run, except where it says otherwise.
+
+**What the model says**
+
+- **The gap does the steering.** A 230 ft barge was pulled in by one end and twisted out of the tugs' hands. An 85 ft tug was carried through the gap in about 35 seconds, against her own engine.
+- **Longer than the gap is what counts.** Only the 390 ft ship, laid side on, rested against both banks.
+- **Side on beats bow in.** Bow in, as the pilot tried, the ship left most of the flow running past her. Side on and still afloat she stopped about three quarters of it.
+- **Nothing sealed it.** Even sunk, water still ran over the shallow shelf between ship and levee and around the ends. That is where rock, sandbags and piles would have to go.
+
+## What is real and what is guessed
+
+| | Value | Where from |
+|---|---|---|
+| *Inspector* | 390 ft between perpendiculars, 54 ft beam, 32 ft depth | Emergency Fleet Corporation Design 1022, shipscribe.com; she was ex *Red Jacket*, built 1919, a molasses tanker |
+| Her draft | 11.5 ft | Guess: light, since she was bound for sea and the photos show a lot of hull out of the water |
+| Width of the gap | 32 m (about 100 ft) at the water line | Estimate: scaled by eye from the ship in Library of Congress photo LC-USZ62-75840, roughly 90 to 130 ft |
+| Bend in the levee, trees, where the ship lies | | The same photo and LC-USZ62-75839 |
+| Drop from river to flooded land | 1.5 m (5 ft) | Guess, checked only against the look of the rapids |
+| Depth of the scour hole | 6 m (20 ft) below the river | Guess. Nothing was found on its depth |
+| River speed | 2.2 m/s in mid-channel | The 1927 river model in `../Crevasse-1927` gives 1.9 to 2.5 m/s on average at mile 55 |
+| Barge | 230 x 45 x 11 ft | Steel barges built for the lower Mississippi around 1920 |
+| Tug | 85 x 22 ft, 6 tons of push | Guess at a typical harbor tug of the day |
+| Tugs handling ship or barge | 30 tons and 12 tons of push | Guess |
+
+No record of the width, depth or flow of the real crevasse was found. Treat the percentages as a comparison between vessels, not as a history.
+
+## How it works
+
+- **Water:** `interFoam` (OpenFOAM v1912), water and air in three dimensions, with large eddies resolved. 188,000 cells, 2.5 m wide in the river and 1.25 m wide by 0.5 m tall around the gap.
+- **Vessel:** a small added library, `freeVessel`. Cells inside the hull are driven at the hull's speed, and the push this takes is the water's force on her. That force, the ground and the tugs then move and turn her.
+- **Ground:** she runs aground on the same terrain the water sees. `inspector` has firm banks. In `swung` the mud gives way ten times more easily, standing in for banks that wash out.
+- **Sinking:** her draft is increased on a schedule until the bed holds her. This is sped up: really flooding a ship takes much longer than a minute.
+
+## Checks
+
+On a coarser grid (82,000 cells) the shares hold: ship side on 22% afloat (27% here), 15% sunk (16% here). The open-gap flow itself does not: 284 m3/s against 420. So use the percentages, not the flow. A finer grid is still to be run.
+
+The ship's resting angle in `swung` was not set by hand and looks much like the photo of April 24, 1927.
+
+## Limits
+
+- **The ground does not erode.** The real hole kept growing. Fast water under and around a half-plugged gap would dig, and a sunken hull can be undermined.
+- Vessels move on the flat and up and down, but do not roll or trim.
+- Gaps narrower than about two cells (2.5 m) are blocked or leak too much. The last few percent of leakage is not reliable.
+- The force on a *sunken* hull is not reported: pockets of water trapped under it make it jump about. Forces while afloat are steady.
+- The river level and the water on the land are fixed. In reality the fields filled up.
+
+## Run it
+
+```bash
+wmake libso freeVessel                                  # needs OpenFOAM v1912
+python junior.py build runs/open && python junior.py run runs/open --end 140
+python junior.py try runs/barge barge --from runs/open && python junior.py run runs/barge
+python view.py runs/barge look.png 3                    # quick look
+python film.py runs/barge barge.mp4 --full 420          # film (needs pyvista and ffmpeg)
+python report.py runs                                   # results.json
+```
+
+On two cores a run takes 15 to 20 minutes. Vessels are set up in `TRIES` in `junior.py`: size, start, where the tugs steer, how hard they push, and when she is flooded.
+
+## Sources
+
+- Historical Marker Database, [Junior Crevasse](https://www.hmdb.org/m.asp?m=114920); Rivergator, [mile 55](https://rivergator.org/v2-mile-55-0-55-rbd-junior-crevasse-2/)
+- Library of Congress, [from the air, April 24, 1927](https://www.loc.gov/item/2002695918) and [ship partially blocking the break](https://www.loc.gov/item/2002695920)
+- [Design 1022](https://shipscribe.com/mckellar/pix/1022.html) and [SS Comol Cuba](https://en.wikipedia.org/wiki/SS_Comol_Cuba), the *Inspector*'s later name
+- *Marine Review* on the [230 ft Mississippi barges](https://images.maritimehistoryofthegreatlakes.ca/125050/page/12)

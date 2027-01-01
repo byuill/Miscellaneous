@@ -1,0 +1,78 @@
+{
+ "open": {
+  "name": "open",
+  "flow_m3s": 420,
+  "seconds": 140,
+  "near_bed_ms": 6.6
+ },
+ "inspector": {
+  "name": "inspector",
+  "flow_m3s": 262,
+  "seconds": 260,
+  "near_bed_ms": 5.5,
+  "heading": -109,
+  "x": 14.5,
+  "y": 31.9,
+  "keel": -3.25,
+  "push_MN": 0.98,
+  "share": 0.62
+ },
+ "swung": {
+  "name": "swung",
+  "flow_m3s": 251,
+  "seconds": 260,
+  "near_bed_ms": 5.2,
+  "heading": -125,
+  "x": 21.8,
+  "y": 28.7,
+  "keel": -3.04,
+  "push_MN": 0.29,
+  "share": 0.6
+ },
+ "scuttled": {
+  "name": "scuttled",
+  "flow_m3s": 68,
+  "seconds": 260,
+  "near_bed_ms": 3.3,
+  "heading": 185,
+  "x": 23.7,
+  "y": 25.5,
+  "keel": -5.66,
+  "push_MN": 11.89,
+  "floating": {
+   "flow_m3s": 112,
+   "push_MN": 1.07
+  },
+  "share": 0.16,
+  "floating_share": 0.27
+ },
+ "barge": {
+  "name": "barge",
+  "flow_m3s": 156,
+  "seconds": 220,
+  "near_bed_ms": 5.1,
+  "heading": 225,
+  "x": 15.8,
+  "y": 16.6,
+  "keel": -4.13,
+  "push_MN": 0.98,
+  "floating": {
+   "flow_m3s": 294,
+   "push_MN": 0.38
+  },
+  "share": 0.37,
+  "floating_share": 0.7
+ },
+ "tug": {
+  "name": "tug",
+  "flow_m3s": 306,
+  "seconds": 120,
+  "near_bed_ms": 6.2,
+  "heading": 123,
+  "x": -11.8,
+  "y": -24.4,
+  "keel": -3.07,
+  "push_MN": 0.37,
+  "share": 0.73
+ }
+}
