@@ -28,6 +28,8 @@
 #define NT 3000
 #define EVERY 4          /* water steps for each sediment step */
 typedef float real;
+static inline real more(real a, real b) { return a > b ? a : b; }          /* plain comparisons: the library's fmaxf keeps the compiler from working on many cells at once */
+static inline real less(real a, real b) { return a < b ? a : b; }
 
 static int nx_, ny_, ns_, nt, no, mode;
 static double dx, speedup, days, every, cfl, edge;
@@ -43,15 +45,33 @@ static double pick(const double *y, double t) {
     return y[nt - 1];
 }
 /* new speed at a face from the slope of the water, the momentum brought by the flow (upwind) and the drag */
+static inline real third(real x) {                                                                                         /* cube root, good to 1 part in 10 million, and quick for many cells at once */
+    int i; memcpy(&i, &x, 4); i = (int)((float)i * (1 / 3.f)) + 709921077; real r; memcpy(&r, &i, 4); r = (2 * r + x / (r * r)) * (1 / 3.f); r = (2 * r + x / (r * r)) * (1 / 3.f); r = (2 * r + x / (r * r)) * (1 / 3.f); return r;
+}
 static inline real face(real old, real L, real R, real sill, real depth, real ql, real qr, real qb, real qt, real um, real up, real ub, real ua, real w, real n, real dt, real dx) {
-    real up_ = old > 0 ? L : R, hf = (old == 0 ? fmaxf(L, R) : up_) - sill, other = fmaxf(L, R) - sill; hf = hf < (real)DRY ? other : hf;
-    real hb = fmaxf(depth, (real)DRY), hs = fmaxf(hf, (real)DRY);
-    real a = fmaxf(ql, 0) * (old - um) + fminf(qr, 0) * (up - old) + fmaxf(qb, 0) * (old - ub) + fminf(qt, 0) * (ua - old);
-    real new = (old - dt * ((real)G * (R - L) / dx + a / (hb * dx))) / (1 + dt * (real)G * n * n * sqrtf(old * old + w * w) / (hs * cbrtf(hs)));
+    real up_ = old > 0 ? L : R, hf = (old == 0 ? more(L, R) : up_) - sill, other = more(L, R) - sill; hf = hf < (real)DRY ? other : hf;
+    real hb = more(depth, (real)DRY), hs = more(hf, (real)DRY);
+    real a = more(ql, 0) * (old - um) + less(qr, 0) * (up - old) + more(qb, 0) * (old - ub) + less(qt, 0) * (ua - old);
+    real new = (old - dt * ((real)G * (R - L) / dx + a / (hb * dx))) / (1 + dt * (real)G * n * n * sqrtf(old * old + w * w) / (hs * third(hs)));
     return hf < (real)DRY ? 0 : new;
 }
 static void *get(size_t n, size_t s) { void *p = calloc(n, s); if (!p) { fprintf(stderr, "out of memory\n"); exit(1); } return p; }
 static void need(int ok, const char *what) { if (!ok) { fprintf(stderr, "bad settings: %s\n", what); exit(1); } }
+
+/* one row of speeds to the east, then one row of speeds to the north */
+#define PLAIN real *restrict
+__attribute__((noinline)) static void row(int n, PLAIN un, const PLAIN m, const PLAIN u, const PLAIN lev, const PLAIN z, const PLAIN h, const PLAIN qx, const PLAIN q0, const PLAIN q1, const PLAIN v0, const PLAIN v1, const PLAIN man, int w, real dt, real dx) {
+    const real *restrict ub = u - w, *restrict ua = u + w;
+    #pragma omp simd
+    for (int i = 1; i < n; i++)
+        un[i] = m[i] * face(u[i], lev[i - 1], lev[i], more(z[i - 1], z[i]), .5f * (h[i - 1] + h[i]), .5f * (qx[i - 1] + qx[i]), .5f * (qx[i] + qx[i + 1]), .5f * (q0[i - 1] + q0[i]), .5f * (q1[i - 1] + q1[i]), u[i - 1], u[i + 1], ub[i], ua[i], .25f * (v0[i - 1] + v0[i] + v1[i - 1] + v1[i]), .5f * (man[i - 1] + man[i]), dt, dx);
+}
+__attribute__((noinline)) static void col(int n, PLAIN vn, const PLAIN m, const PLAIN v, const PLAIN lev, const PLAIN z, const PLAIN h, const PLAIN qy, const PLAIN q0, const PLAIN q1, const PLAIN u0, const PLAIN u1, const PLAIN man, int w, real dt, real dx) {
+    const real *restrict vb = v - w, *restrict va = v + w, *restrict lb = lev - w, *restrict zb = z - w, *restrict hb = h - w, *restrict mb = man - w, *restrict qb = qy - w, *restrict qa = qy + w;
+    #pragma omp simd
+    for (int i = 1; i < n; i++)
+        vn[i] = m[i] * face(v[i], lb[i], lev[i], more(zb[i], z[i]), .5f * (hb[i] + h[i]), .5f * (qb[i] + qy[i]), .5f * (qy[i] + qa[i]), .5f * (q0[i] + q1[i]), .5f * (q0[i + 1] + q1[i + 1]), vb[i], va[i], v[i - 1], v[i + 1], .25f * (u0[i] + u1[i] + u0[i + 1] + u1[i + 1]), .5f * (mb[i] + man[i]), dt, dx);
+}
 
 int main(int argc, char **argv) {
     need(argc == 4 || argc == 5, "usage: splay settings.txt ground.bin out [edges.bin]");
@@ -110,7 +130,7 @@ int main(int argc, char **argv) {
             if (since == 0) {
                 for (size_t c = 0; c < N; c++) if (live[c] == 3) { h[c] = fmax(0, river - z[c]); hold[c] = h[c]; for (int s = 0; s < ns; s++) C[s * N + c] = inflow[s] * much; }
                 if (nb) { while (at_edge < nb - 2 && edge_t[at_edge + 1] <= day) at_edge++; const real w = fmin(1, fmax(0, (day - edge_t[at_edge]) / (edge_t[at_edge + 1] - edge_t[at_edge]))); const real *p = edge_l + (size_t)at_edge * nl, *q = p + nl;
-                    for (int k = 0; k < nl; k++) if (live[edge_c[k]] == 2) { h[edge_c[k]] = fmaxf(0, p[k] + (q[k] - p[k]) * w - z[edge_c[k]]); hold[edge_c[k]] = h[edge_c[k]]; } }
+                    for (int k = 0; k < nl; k++) if (live[edge_c[k]] == 2) { h[edge_c[k]] = more(0, p[k] + (q[k] - p[k]) * w - z[edge_c[k]]); hold[edge_c[k]] = h[edge_c[k]]; } }
             }
         } else
         for (int k = 0; k < no; k++) if (fabs(open_s[k]) <= fmax(W / 2, dx * .6)) { sum += z[open_c[k]] + h[open_c[k]]; m++; }
@@ -168,44 +188,32 @@ int main(int argc, char **argv) {
         #pragma omp parallel for schedule(static)
         for (long c = 0; c < (long)N; c++) lev[c] = z[c] + h[c];
         #pragma omp parallel for schedule(static)
-        for (int j = 1; j < ny - 1; j++) {
-            const size_t e = (size_t)j * (nx + 1), r = (size_t)j * nx; const int m1 = nx + 1;
-            #pragma omp simd
-            for (int i = 1; i < nx; i++)
-                un[e + i] = mu[e + i] * face(u[e + i], lev[r + i - 1], lev[r + i], fmaxf(z[r + i - 1], z[r + i]), .5f * (h[r + i - 1] + h[r + i]), .5f * (qx[e + i - 1] + qx[e + i]), .5f * (qx[e + i] + qx[e + i + 1]), .5f * (qy[r + i - 1] + qy[r + i]), .5f * (qy[r + i - 1 + nx] + qy[r + i + nx]),
-                                           u[e + i - 1], u[e + i + 1], u[e + i - m1], u[e + i + m1], .25f * (v[r + i - 1] + v[r + i] + v[r + i - 1 + nx] + v[r + i + nx]), .5f * (man[r + i - 1] + man[r + i]), dtf, dxf);
-        }
+        for (int j = 1; j < ny - 1; j++) { const size_t e = (size_t)j * (nx + 1), r = (size_t)j * nx; row(nx, un + e, mu + e, u + e, lev + r, z + r, h + r, qx + e, qy + r, qy + r + nx, v + r, v + r + nx, man + r, nx + 1, dtf, dxf); }
         #pragma omp parallel for schedule(static)
-        for (int j = 1; j < ny; j++) {
-            const size_t e = (size_t)j * nx, l = e - nx, ul = (size_t)(j - 1) * (nx + 1), ur = ul + nx + 1, up = e + nx;
-            #pragma omp simd
-            for (int i = 1; i < nx - 1; i++)
-                vn[e + i] = mv[e + i] * face(v[e + i], lev[l + i], lev[e + i], fmaxf(z[l + i], z[e + i]), .5f * (h[l + i] + h[e + i]), .5f * (qy[l + i] + qy[e + i]), .5f * (qy[e + i] + qy[up + i]), .5f * (qx[ul + i] + qx[ur + i]), .5f * (qx[ul + i + 1] + qx[ur + i + 1]),
-                                           v[l + i], v[up + i], v[e + i - 1], v[e + i + 1], .25f * (u[ul + i] + u[ur + i] + u[ul + i + 1] + u[ur + i + 1]), .5f * (man[l + i] + man[e + i]), dtf, dxf);
-        }
+        for (int j = 1; j < ny; j++) { const size_t e = (size_t)j * nx, l = (size_t)(j - 1) * (nx + 1); col(nx - 1, vn + e, mv + e, v + e, lev + e, z + e, h + e, qy + e, qx + l, qx + l + nx + 1, u + l, u + l + nx + 1, man + e, nx, dtf, dxf); }
         real *sw = u; u = un; un = sw; sw = v; v = vn; vn = sw;
 
         /* ---- flow through each face; a cell never gives more than it holds ---- */
         #pragma omp parallel for schedule(static)
         for (int j = 1; j < ny - 1; j++) { const size_t e = (size_t)j * (nx + 1), r = (size_t)j * nx;
             #pragma omp simd
-            for (int i = 1; i < nx; i++) qx[e + i] = u[e + i] * fmaxf(0, (u[e + i] > 0 ? lev[r + i - 1] : lev[r + i]) - fmaxf(z[r + i - 1], z[r + i])); }
+            for (int i = 1; i < nx; i++) { const real a = lev[r + i - 1], b = lev[r + i], s = u[e + i]; qx[e + i] = s * more(0, (s > 0 ? a : b) - more(z[r + i - 1], z[r + i])); } }
         #pragma omp parallel for schedule(static)
         for (int j = 1; j < ny; j++) { const size_t e = (size_t)j * nx, l = e - nx;
             #pragma omp simd
-            for (int i = 1; i < nx - 1; i++) qy[e + i] = v[e + i] * fmaxf(0, (v[e + i] > 0 ? lev[l + i] : lev[e + i]) - fmaxf(z[l + i], z[e + i])); }
+            for (int i = 1; i < nx - 1; i++) { const real a = lev[l + i], b = lev[e + i], s = v[e + i]; qy[e + i] = s * more(0, (s > 0 ? a : b) - more(z[l + i], z[e + i])); } }
         #pragma omp parallel for schedule(static)
         for (int j = 0; j < ny; j++) { const size_t c = (size_t)j * nx, e = (size_t)j * (nx + 1);
             #pragma omp simd
-            for (int i = 0; i < nx; i++) { real o = kf * (fmaxf(0, -qx[e + i]) + fmaxf(0, qx[e + i + 1]) + fmaxf(0, -qy[c + i]) + fmaxf(0, qy[c + i + nx])), has = .999f * h[c + i]; lim[c + i] = live[c + i] >= 2 || o <= has ? 1 : has / fmaxf(o, 1e-20f); } }
+            for (int i = 0; i < nx; i++) { real o = kf * (more(0, -qx[e + i]) + more(0, qx[e + i + 1]) + more(0, -qy[c + i]) + more(0, qy[c + i + nx])), has = .999f * h[c + i]; lim[c + i] = live[c + i] >= 2 || o <= has ? 1 : has / more(o, 1e-20f); } }
         #pragma omp parallel for schedule(static)
         for (int j = 1; j < ny - 1; j++) { const size_t e = (size_t)j * (nx + 1), r = (size_t)j * nx;
             #pragma omp simd
-            for (int i = 1; i < nx; i++) { qx[e + i] *= qx[e + i] > 0 ? lim[r + i - 1] : lim[r + i]; ax[e + i] += qx[e + i] * kf; } }
+            for (int i = 1; i < nx; i++) { const real a = lim[r + i - 1], b = lim[r + i]; qx[e + i] *= qx[e + i] > 0 ? a : b; ax[e + i] += qx[e + i] * kf; } }
         #pragma omp parallel for schedule(static)
         for (int j = 1; j < ny; j++) { const size_t e = (size_t)j * nx;
             #pragma omp simd
-            for (int i = 1; i < nx - 1; i++) { qy[e + i] *= qy[e + i] > 0 ? lim[e + i - nx] : lim[e + i]; ay[e + i] += qy[e + i] * kf; } }
+            for (int i = 1; i < nx - 1; i++) { const real a = lim[e + i - nx], b = lim[e + i]; qy[e + i] *= qy[e + i] > 0 ? a : b; ay[e + i] += qy[e + i] * kf; } }
 
         /* ---- the water level ---- */
         if (mode < 3) for (int k = 0; k < no; k++) src[open_c[k]] += mode == 2 ? Q * part[k] / (dx * dx) * dt : fabs(open_s[k]) <= fmax(W / 2, dx * .6) ? Q / m / (dx * dx) * dt : 0;
@@ -214,8 +222,8 @@ int main(int argc, char **argv) {
         for (int j = 1; j < ny - 1; j++) { const size_t c = (size_t)j * nx, e = (size_t)j * (nx + 1);
             #pragma omp simd reduction(max : big)
             for (int i = 1; i < nx - 1; i++) {
-                real H = fmaxf(0, h[c + i] + kf * (qx[e + i] - qx[e + i + 1] + qy[c + i] - qy[c + i + nx])); h[c + i] = live[c + i] == 1 ? H : h[c + i];
-                real sp = H > (real)DRY ? sqrtf((real)G * H) + .5f * fmaxf(fabsf(u[e + i] + u[e + i + 1]), fabsf(v[c + i] + v[c + i + nx])) : 0; big = fmaxf(big, sp); } }
+                real H = more(0, h[c + i] + kf * (qx[e + i] - qx[e + i + 1] + qy[c + i] - qy[c + i + nx])); h[c + i] = live[c + i] == 1 ? H : h[c + i];
+                real sp = H > (real)DRY ? sqrtf((real)G * H) + .5f * more(fabsf(u[e + i] + u[e + i + 1]), fabsf(v[c + i] + v[c + i + nx])) : 0; big = more(big, sp); } }
         if (mode < 3) for (int k = 0; k < no; k++) { if (mode == 2) h[open_c[k]] += Q * part[k] / (dx * dx) * dt; else if (fabs(open_s[k]) <= fmax(W / 2, dx * .6)) h[open_c[k]] += Q / m / (dx * dx) * dt; }
         if (mode < 3) { for (int s = 0; s < ns; s++) sin_ += Q * inflow[s] * much * dt * rush; vin += Q * dt * rush; }
         umax = fmax(big, .5) * 1.05; day += dt * rush / 86400; since += dt; sinceS += dt * rush; step++; need(isfinite(umax), "the run blew up");
@@ -229,38 +237,38 @@ int main(int argc, char **argv) {
             real fw = ax[e], fe = ax[e + 1], fs = ay[c], fn = ay[c + nx], H = h[c], old = hold[c];
             if (mode == 2 && live[c] == 1) {                                                                                 /* the slow part */
                 real above = z[c] - (real)edge, thick = 0, a = .5f * (u[e] + u[e + 1]), b = .5f * (v[c] + v[c + nx]), sp = H > .05f ? sqrtf(a * a + b * b) : 0; for (int s = 0; s < ns; s++) thick += bed[s * N + c] / (real)dens[s];
-                real want = sp > 1.2f || above < -.35f ? 0 : above > -.15f ? 1 : plant[c], pressed = fmaxf(0, (real)pack * thick - sunk[c]) * fminf(1, years / (real)pack_years);
-                plant[c] += (want - plant[c]) * fminf(1, years / (real)grow); man[c] = .02f + plant[c] * (full[c] - .02f); sunk[c] += pressed;
-                z[c] += years * ((real)peat * plant[c] * fminf(1, fmaxf(0, (.4f - above) / .4f)) - (real)sink) - pressed;
+                real want = sp > 1.2f || above < -.35f ? 0 : above > -.15f ? 1 : plant[c], pressed = more(0, (real)pack * thick - sunk[c]) * less(1, years / (real)pack_years);
+                plant[c] += (want - plant[c]) * less(1, years / (real)grow); man[c] = .02f + plant[c] * (full[c] - .02f); sunk[c] += pressed;
+                z[c] += years * ((real)peat * plant[c] * less(1, more(0, (.4f - above) / .4f)) - (real)sink) - pressed;
             }
             if (old == 0 && H == 0 && fw == 0 && fe == 0 && fs == 0 && fn == 0) continue;
             if (live[c] == 3) {                                                                                              /* the river: level and mud are known; count what leaves it */
-                const real give = (live[c + 1] == 1 ? fmaxf(fe, 0) : 0) + (live[c - 1] == 1 ? fmaxf(-fw, 0) : 0) + (live[c + nx] == 1 ? fmaxf(fn, 0) : 0) + (live[c - nx] == 1 ? fmaxf(-fs, 0) : 0);
-                const real te = live[c + 1] == 1 ? fmaxf(-fe, 0) : 0, tw = live[c - 1] == 1 ? fmaxf(fw, 0) : 0, tn = live[c + nx] == 1 ? fmaxf(-fn, 0) : 0, ts = live[c - nx] == 1 ? fmaxf(fs, 0) : 0; given += give - te - tw - tn - ts;
+                const real give = (live[c + 1] == 1 ? more(fe, 0) : 0) + (live[c - 1] == 1 ? more(-fw, 0) : 0) + (live[c + nx] == 1 ? more(fn, 0) : 0) + (live[c - nx] == 1 ? more(-fs, 0) : 0);
+                const real te = live[c + 1] == 1 ? more(-fe, 0) : 0, tw = live[c - 1] == 1 ? more(fw, 0) : 0, tn = live[c + nx] == 1 ? more(-fn, 0) : 0, ts = live[c - nx] == 1 ? more(fs, 0) : 0; given += give - te - tw - tn - ts;
                 for (int s = 0; s < ns; s++) { real *K = C + s * N; brought += give * inflow[s] * much; out += te * K[c + 1] + tw * K[c - 1] + tn * K[c + nx] + ts * K[c - nx]; Cn[s * N + c] = inflow[s] * much; }
                 continue;
             }
             if (live[c] == 2) {                                                                                              /* open water edge: level held, sediment leaves */
-                for (int s = 0; s < ns; s++) { real *K = C + s * N; out += fmaxf(fw, 0) * K[c - 1] - fminf(fe, 0) * (i < nx - 1 ? K[c + 1] : 0) + fmaxf(fs, 0) * K[c - nx] - fminf(fn, 0) * (j < ny - 1 ? K[c + nx] : 0); Cn[s * N + c] = 0; }
+                for (int s = 0; s < ns; s++) { real *K = C + s * N; out += more(fw, 0) * K[c - 1] - less(fe, 0) * (i < nx - 1 ? K[c + 1] : 0) + more(fs, 0) * K[c - nx] - less(fn, 0) * (j < ny - 1 ? K[c + nx] : 0); Cn[s * N + c] = 0; }
                 continue;
             }
-            real a = .5f * (u[e] + u[e + 1]), b = .5f * (v[c] + v[c + nx]), jet = gate[c] && src[c] > 0 ? src[c] / D * (real)dx / fmaxf(H, .3f) : 0, U2 = fmaxf(a * a + b * b, jet * jet), sp = sqrtf(U2), hh = fmaxf(H, .05f), root = cbrtf(hh), push = H > .05f ? (real)(RHO * G) * skin[c] * skin[c] * U2 / root : 0;
+            real a = .5f * (u[e] + u[e + 1]), b = .5f * (v[c] + v[c + nx]), jet = gate[c] && src[c] > 0 ? src[c] / D * (real)dx / more(H, .3f) : 0, U2 = more(a * a + b * b, jet * jet), sp = sqrtf(U2), hh = more(H, .05f), root = third(hh), push = H > .05f ? (real)(RHO * G) * skin[c] * skin[c] * U2 / root : 0;
             real all = 0; for (int s = 0; s < ns; s++) all += bed[s * N + c];
-            real cover = fminf(1, all / 5.f), dz = 0;                                                                       /* 5 kg/m2 (about 6 mm) of new mud hides the soil */
-            top[c] = fmaxf(top[c], push); fast[c] = fmaxf(fast[c], sp);
+            real cover = less(1, all / 5.f), dz = 0;                                                                       /* 5 kg/m2 (about 6 mm) of new mud hides the soil */
+            top[c] = more(top[c], push); fast[c] = more(fast[c], sp);
             for (int s = 0; s < ns; s++) {
                 real *K = C + s * N, mass = K[c] * old + src[c] * (real)(inflow[s] * much) + (fw > 0 ? fw * K[c - 1] : fw * K[c]) - (fe > 0 ? fe * K[c] : fe * K[c + 1]) + (fs > 0 ? fs * K[c - nx] : fs * K[c]) - (fn > 0 ? fn * K[c] : fn * K[c + nx]);
-                real pickup, fall = ws[s], here = bed[s * N + c], share = all > 0 ? here / all : 0; owed[s * N + c] += fminf(mass, 0); mass = fmaxf(mass, 0);
+                real pickup, fall = ws[s], here = bed[s * N + c], share = all > 0 ? here / all : 0; owed[s * N + c] += less(mass, 0); mass = more(mass, 0);
                 if (s == 0) { real ch = root / (real)(.02 * .02), qs = H > .05f ? .05f * U2 * U2 * sp / (sqrtf(G) * ch * sqrtf(ch) * (real)(1.65 * 1.65 * d50)) * (real)sand_scale : 0, ceq = sp > 0 ? 2650 * qs / (sp * hh) : 0; fall *= 2; pickup = fall * ceq * share; }
                 else pickup = push > (real)tc[s] ? (real)rate[s] * (push / (real)tc[s] - 1) * share : 0;
-                pickup = fminf(pickup, here / (D * S));
+                pickup = less(pickup, here / (D * S));
                 real c1 = H > (real)DRY ? (mass + D * pickup) / (H + D * fall) : 0, down = H > (real)DRY ? fall * c1 * D : mass + D * pickup, change = (down - D * pickup) * S;
-                bed[s * N + c] = fmaxf(0, here + change); dz += change / (real)dens[s]; Cn[s * N + c] = c1;
+                bed[s * N + c] = more(0, here + change); dz += change / (real)dens[s]; Cn[s * N + c] = c1;
             }
             const real s_tc = clay[c] ? clay_tc : soil_tc, s_rate = clay[c] ? clay_rate : soil_rate, s_dens = clay[c] ? clay_dens : soil_dens;
-            real cut = push > s_tc ? s_rate * (push / s_tc - 1) * (1 - cover) * D * S : 0; if (mode >= 2) cut = fmaxf(0, fminf(cut, (z[c] - (real)bottom) * s_dens)); soil[c] += cut; dz -= cut / s_dens;      /* old soil is mostly peat: tracked, not added to the mud */
+            real cut = push > s_tc ? s_rate * (push / s_tc - 1) * (1 - cover) * D * S : 0; if (mode >= 2) cut = more(0, less(cut, (z[c] - (real)bottom) * s_dens)); soil[c] += cut; dz -= cut / s_dens;      /* old soil is mostly peat: tracked, not added to the mud */
             z[c] += dz; if (mode == 3 && plant[c] > 0 && soil[c] > .15f * s_dens) { plant[c] = 0; man[c] = .022f; }
-            if (dug[c] && z[c] > zb0) { const real back = z[c] - (real)zb0; real all2 = 0; for (int s = 0; s < ns; s++) all2 += bed[s * N + c] / (real)dens[s]; const real k = all2 > 0 ? fmaxf(0, 1 - back / all2) : 1; for (int s = 0; s < ns; s++) { dredged += bed[s * N + c] * (1 - k); bed[s * N + c] *= k; } z[c] = zb0; }
+            if (dug[c] && z[c] > zb0) { const real back = z[c] - (real)zb0; real all2 = 0; for (int s = 0; s < ns; s++) all2 += bed[s * N + c] / (real)dens[s]; const real k = all2 > 0 ? more(0, 1 - back / all2) : 1; for (int s = 0; s < ns; s++) { dredged += bed[s * N + c] * (1 - k); bed[s * N + c] *= k; } z[c] = zb0; }
         }
         if (mode == 3) {
             vin += given * dx * dx * S; sin_ += brought * dx * dx * S; Q = given * dx * dx / since;
@@ -269,8 +277,8 @@ int main(int argc, char **argv) {
                 for (int j = 1; j < ny - 1; j++) for (int i = 1; i < nx - 1; i++) {
                     const size_t p = (size_t)j * nx + i, q = p + to; if (live[p] != 1 || live[q] != 1 || fabsf(z[p] - z[q]) <= (real)tall) continue;
                     const size_t hi = z[p] > z[q] ? p : q, lo = hi == p ? q : p; const size_t el = (size_t)(lo / nx) * (nx + 1) + lo % nx; const real a = .5f * (u[el] + u[el + 1]), b = .5f * (v[lo] + v[lo + nx]), pace = sqrtf(a * a + b * b) / (real)uc - 1; if (h[lo] < .3f || pace <= 0) continue;
-                    const real slide = fminf(.25f * (z[hi] - z[lo]), (real)(cave * S * D / 86400 / dx) * fminf(pace, 2) * (z[hi] - z[lo])); real thick = 0; for (int s = 0; s < ns; s++) thick += bed[s * N + hi] / (real)dens[s];
-                    const real k = thick > 0 ? fminf(1, slide / thick) : 0; for (int s = 0; s < ns; s++) { const real mv_ = bed[s * N + hi] * k; bed[s * N + hi] -= mv_; bed[s * N + lo] += mv_; }
+                    const real slide = less(.25f * (z[hi] - z[lo]), (real)(cave * S * D / 86400 / dx) * less(pace, 2) * (z[hi] - z[lo])); real thick = 0; for (int s = 0; s < ns; s++) thick += bed[s * N + hi] / (real)dens[s];
+                    const real k = thick > 0 ? less(1, slide / thick) : 0; for (int s = 0; s < ns; s++) { const real mv_ = bed[s * N + hi] * k; bed[s * N + hi] -= mv_; bed[s * N + lo] += mv_; }
                     const real rest = slide - k * thick, sd = clay[hi] ? clay_dens : soil_dens; soil[hi] += rest * sd; soil[lo] -= rest * sd; z[hi] -= slide; z[lo] += slide;
                 } }
         }
