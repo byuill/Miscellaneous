@@ -1,0 +1,21 @@
+year,place,river_mile,stage_ft,date,use
+1912,Baton Rouge,228.4,43.30,May 11,tune
+1912,Donaldsonville,175.4,33.91,May 10,tune
+1912,New Orleans,102.8,21.02,May 11,tune
+1916,Donaldsonville,175.4,32.81,February 29,tune
+1916,New Orleans,102.8,20.05,March 3,tune
+1929,Baton Rouge,228.4,42.98,June 10,tune
+1929,Donaldsonville,175.4,32.81,June 10,tune
+1929,New Orleans,102.8,19.99,June 8,tune
+1937,Red River Landing,302.4,58.99,February 27,test
+1937,Baton Rouge,228.4,44.48,February 28,test
+1937,Donaldsonville,175.4,33.29,February 27,test
+1937,New Orleans,102.8,19.29,February 28,test
+1945,Red River Landing,302.4,59.89,April 29,test
+1945,Baton Rouge,228.4,45.18,April 29,test
+1945,Donaldsonville,175.4,34.11,April 29,test
+1945,New Orleans,102.8,19.78,May 1,test
+1927,Red River Landing,302.4,60.94,May 14,1927
+1927,Baton Rouge,228.4,47.28,May 15,1927
+1927,Donaldsonville,175.4,36.01,May 15,1927
+1927,New Orleans,102.8,20.50,May 18,1927
