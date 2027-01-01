@@ -34,7 +34,7 @@ class Film:
         self.nx, self.ny = int(BOX[2] / PX), int(BOX[3] / PX); X = BOX[0] + (np.arange(self.nx) + .5) * PX; Y = BOX[1] + (np.arange(self.ny) + .5) * PX; self.X, self.Y = np.meshgrid(X, Y); self.ij = np.array([(self.Y - fine.BOX[1]) / e - .5, (self.X - fine.BOX[0]) / e - .5])
         self.F = []
         for f in splay.frames(folder):
-            self.F.append({k: f[k].astype('f2') if k not in ('bed', 'soil') else f[k] for k in ('h', 'u', 'v', 'mud', 'bed', 'soil', 'z')} | dict(day=f['day'], flow=f['flow'], width=f['width']))
+            self.F.append({k: f[k].astype('f2') if k not in ('bed', 'soil') else f[k].copy() for k in ('h', 'u', 'v', 'mud', 'bed', 'soil', 'z')} | dict(day=f['day'], flow=f['flow'], width=f['width']))
         self.day = np.array([f['day'] for f in self.F]); self.q = np.array([f['flow'] for f in self.F]); self.w = np.array([f['width'] for f in self.F]); self.days = self.day[-1]; self.rng = np.random.default_rng(1927)
         on = self.big((self.live > 0).astype('f4'), 1) > .5; inside = (self.ij[0] > 0) & (self.ij[0] < r['z'].shape[0] - 1) & (self.ij[1] > 0) & (self.ij[1] < r['z'].shape[1] - 1); self.on = on & inside; s, t = fine.along(self.X, self.Y); off = ~self.on
         self.river = off & (t > 0) & (self.X < 800400) | (off & (self.Y > 3308800)) | (off & (self.X < 796300) & (self.Y > 3306500)); wall = (abs(distance_transform_edt(~self.river) * PX - 30) < 30) & ~self.river & ((abs(s) > c['widest'] / 2) | (t < -400)); self.wall = wall; self.ridge = gaussian_filter(wall.astype('f4'), 2) * 1.3 * ((abs(s) > c['widest'] / 2) | (t < -400)) * ~self.river; self.ridge = np.where(self.ridge > .15, np.clip(self.ridge, 0, 1), 0); self.strip = self.big((self.live == 3).astype('f4'), 1) > .5
@@ -80,7 +80,7 @@ class Film:
     def frame(self, t):
         if t >= DRY:
             return self.pair(t)
-        day = np.clip((t - START) / (FLOOD - START), 0, 1) * self.days; f = self.at(day); leave = smooth((t - FLOOD) / 3); level = float(np.interp(day, self.stage[:, 0], self.stage[:, 1]))
+        day = np.clip((t - START) / (FLOOD - START), 0, 1) * self.days; f = self.at(day); leave = smooth((t - FLOOD) / 3); f['z'] = np.where((self.g['t'] > 0) & (self.g['t'] <= self.c['levee']) & (self.live == 1), np.maximum(f['z'], self.c['crest'] * (1 - smooth((t - START) / .4))), f['z']) if t < START + .4 else f['z']; level = float(np.interp(day, self.stage[:, 0], self.stage[:, 1]))
         if START <= t < FLOOD + 3:
             self.specks(f, 1)
         else:
@@ -104,8 +104,8 @@ class Film:
                 d.line([(X(p), Y(q)) for p, q in zip(self.day[:k], self.q[:k])] + [(X(day), Y(now))], fill=(240, 128, 72, 255), width=6)
             d.text((a, c + 14), f'Model: {round(now if t >= START else 0, -2):,.0f} m³/s', font=font(28, True), fill=(250, 158, 108, 255)); d.text((b, c + 14), 'White: 1927 record', font=font(24), fill=soft, anchor='ra')
         elif t > FLOOD + 2:
-            d.rounded_rectangle((x, y, W - 40, 268), 18, fill=panel); x += 32; d.text((x, 62), 'After the water leaves', font=font(40, True), fill=ink)
-            for n, (c, w) in enumerate((((206, 172, 124), 'New mud and sand'), ((104, 82, 66), 'Ground cut by the water'), ((44, 84, 104), 'Still under water'))):
+            d.rounded_rectangle((x, y, W - 40, 262), 18, fill=panel); x += 32; d.text((x, 62), 'After the water leaves', font=font(40, True), fill=ink); d.text((x, 212), 'Channels stay open between ridges of mud.', font=font(26), fill=soft)
+            for n, (c, w) in enumerate((((206, 172, 124), 'New mud and sand'), ((44, 84, 104), 'Still under water'))):
                 d.rounded_rectangle((x, 124 + 44 * n, x + 40, 154 + 44 * n), 6, fill=c + (255,)); d.text((x + 56, 122 + 44 * n), w, font=font(28), fill=soft)
         if t < START + 1.5:
             f = 1 - np.clip(t - START - .5, 0, 1); o = lambda q: int(q * f); d.rounded_rectangle((50, H - 250, 1040, H - 50), 18, fill=(16, 24, 28, o(205))); d.text((84, H - 224), 'The breach, close up', font=font(62, True), fill=(255, 255, 255, o(255))); d.text((84, H - 138), 'Caernarvon, 1927. The same flood on 20 m squares,' if self.cell == 20 else f'Caernarvon, 1927. The same flood on {self.cell:.0f} m squares,', font=font(32), fill=(225, 225, 220, o(255))); d.text((84, H - 98), 'with the levee and the blasting in the model.', font=font(32), fill=(225, 225, 220, o(255)))
@@ -142,7 +142,7 @@ def smooth_time(t):
 
 
 def main():
-    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); p.add_argument('folder'); p.add_argument('parent'); p.add_argument('film'); p.add_argument('--still', type=float, nargs='*'); a = p.parse_args(); m = Film(a.folder, a.parent)
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); p.add_argument('folder'); p.add_argument('parent'); p.add_argument('film'); p.add_argument('--still', type=float, nargs='*'); p.add_argument('--part', type=float, nargs=2, default=(0, END), help='seconds, to draw a film in pieces'); a = p.parse_args(); m = Film(a.folder, a.parent)
     if a.still:
         for s in a.still:
             m.trail[:] = 0
@@ -152,7 +152,12 @@ def main():
             m.frame(s).save(Path(a.film).with_suffix(f'.{s:g}.png'))
         return
     out = Path(a.film); tmp = out.with_name(out.stem + '-part.mp4'); w = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-c:v', 'libx264', '-crf', '21', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', str(tmp)], stdin=subprocess.PIPE)
-    for n in range(int(END * FPS)):
+    first, last = (int(round(k * FPS)) for k in a.part)
+    for n in range(max(0, first - 40), first):
+        t = n / FPS
+        if START <= t < FLOOD:
+            m.specks(m.at((t - START) / (FLOOD - START) * m.days), 1)
+    for n in range(first, last):
         w.stdin.write(m.frame(n / FPS).tobytes())
     w.stdin.close(); assert w.wait() == 0; tmp.rename(out)
 

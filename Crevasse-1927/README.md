@@ -1,12 +1,13 @@
 # The 1927 crevasses below New Orleans: which model should we build?
 
-**Option 1, "Blast to splay", is now built: see [MODEL.md](MODEL.md). Option 2, "The crevasse nobody closed", is in [FUTURES.md](FUTURES.md). "Was the dynamite needed?" is in [DYNAMITE.md](DYNAMITE.md).** The rest of this page is the research that led to it, kept as written, with corrections marked.
+**Option 1, "Blast to splay", is now built: see [MODEL.md](MODEL.md). Option 2, "The crevasse nobody closed", is in [FUTURES.md](FUTURES.md). "Was the dynamite needed?" is in [DYNAMITE.md](DYNAMITE.md). The breach on 20 m cells is in [FINE.md](FINE.md).** The rest of this page is the research that led to it, kept as written, with corrections marked.
 
 | File | What it holds |
 |---|---|
 | [`MODEL.md`](MODEL.md) | the model, how it compares with the cores, how to run it |
 | [`FUTURES.md`](FUTURES.md), `futures.py` | 1927 to 2011: closed, left alone, kept open |
 | [`DYNAMITE.md`](DYNAMITE.md), `dynamite.py`, `dynamite_film.py` | river levels with and without the breach |
+| [`FINE.md`](FINE.md), `fine.py`, `fine_figure.py`, `fine_film.py` | the breach close up, on 20 m cells |
 | `splay.py`, `splay.c` | the model |
 | `cores.py`, `figures.py`, `film.py`, `make_ground.py` | core readings, figure, animation, 1927 ground |
 | `data/` | 1927 ground, river level and cores |
