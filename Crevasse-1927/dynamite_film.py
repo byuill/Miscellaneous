@@ -59,7 +59,7 @@ class Film:
         for hx, g in ((668, 5), (738, 3), (808, 1), (868, -1)):
             b = Y(g) + 6; d.rectangle((hx - 22, b - 44, hx + 22, b), fill=(206, 198, 180)); d.polygon([(hx - 28, b - 44), (hx, b - 70), (hx + 28, b - 44)], fill=(150, 86, 66)); d.rectangle((hx - 6, b - 20, hx + 6, b), fill=(92, 70, 56))
         for f, c, w in ((crown, LEVEE, 'Levee standard: 24 ft'), (D.RECORD, (226, 206, 120), 'Record before 1927: 21.3 ft')):
-            for k in range(x0, x1, 22):
+            for k in range(bank + 46, x1 - 12, 22):
                 d.line((k, Y(f), k + 12, Y(f)), fill=c, width=3)
             d.text((x1 - 14, Y(f) - 6), w, font=font(25, True), fill=c, anchor='rs')
         d.line((x0, Y(seen), bank + 20, Y(seen)), fill=(255, 236, 206), width=4); d.text((x0 + 16, Y(seen) + 12), f'As it was: {seen:.1f} ft', font=font(30, True), fill=INK)
