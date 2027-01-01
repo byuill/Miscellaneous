@@ -1,0 +1,95 @@
+{
+ "tuned_typical_miss_ft": 0.49327936160458313,
+ "openings": {
+  "2011 with clogging": {
+   "typical_miss_ft": 0.439406312569973,
+   "lowered_new_orleans_ft": 2.4198209559765367,
+   "new_orleans": {
+    "gauge": 17.02,
+    "model": 16.524948276049074,
+    "model_if_shut": 18.94476923202561
+   }
+  },
+  "2016 with clogging": {
+   "typical_miss_ft": 0.3245560240196481,
+   "lowered_new_orleans_ft": 1.5409346026308626,
+   "new_orleans": {
+    "gauge": 16.67,
+    "model": 16.238146598180883,
+    "model_if_shut": 17.779081200811746
+   }
+  },
+  "2018 with clogging": {
+   "typical_miss_ft": 0.41195193712901,
+   "lowered_new_orleans_ft": 1.4935525975594146,
+   "new_orleans": {
+    "gauge": 16.75,
+    "model": 16.467122858151757,
+    "model_if_shut": 17.960675455711172
+   }
+  },
+  "2019 with clogging": {
+   "typical_miss_ft": 0.3678363912183323,
+   "lowered_new_orleans_ft": 1.6272417151738594,
+   "new_orleans": {
+    "gauge": 16.76,
+    "model": 16.58772909315184,
+    "model_if_shut": 18.2149708083257
+   }
+  },
+  "2020 with clogging": {
+   "typical_miss_ft": 0.6718961914931203,
+   "lowered_new_orleans_ft": 0.6253808822926885,
+   "new_orleans": {
+    "gauge": 17.17,
+    "model": 17.413042963528106,
+    "model_if_shut": 18.038423845820795
+   }
+  },
+  "2011 fixed riverbed": {
+   "typical_miss_ft": 1.7339282858376288,
+   "lowered_new_orleans_ft": 4.092621039693263,
+   "new_orleans": {
+    "gauge": 17.02,
+    "model": 14.850552923959611,
+    "model_if_shut": 18.943173963652875
+   }
+  },
+  "2016 fixed riverbed": {
+   "typical_miss_ft": 1.143875451385381,
+   "lowered_new_orleans_ft": 2.629680414361946,
+   "new_orleans": {
+    "gauge": 16.67,
+    "model": 15.14785435879569,
+    "model_if_shut": 17.777534773157637
+   }
+  },
+  "2018 fixed riverbed": {
+   "typical_miss_ft": 0.9402022652461239,
+   "lowered_new_orleans_ft": 2.5394582040758262,
+   "new_orleans": {
+    "gauge": 16.75,
+    "model": 15.41966355932947,
+    "model_if_shut": 17.959121763405296
+   }
+  },
+  "2019 fixed riverbed": {
+   "typical_miss_ft": 0.9408343699986006,
+   "lowered_new_orleans_ft": 2.759436451285696,
+   "new_orleans": {
+    "gauge": 16.76,
+    "model": 15.453969358825804,
+    "model_if_shut": 18.2134058101115
+   }
+  },
+  "2020 fixed riverbed": {
+   "typical_miss_ft": 0.4421260023643271,
+   "lowered_new_orleans_ft": 1.049639915436405,
+   "new_orleans": {
+    "gauge": 17.17,
+    "model": 16.987226770277918,
+    "model_if_shut": 18.036866685714323
+   }
+  }
+ }
+}

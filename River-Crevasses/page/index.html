@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>River crevasse tester</title>
+<meta name="claude:search" content="An interactive river model of the lowermost Mississippi, Gulf to Red River Landing. Set the flood flow, place levee crevasses anywhere by mile, side and width, and watch the water surface change against the levee tops. Shows a long profile chart, a chart of room below the levee, a river map and key numbers. Also known as a backwater calculator, flood profile or levee breach explorer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15110d);--ink:light-dark(#1f1a15,#f3ece2);--soft:light-dark(#655b50,#b9ad9e);--rule:light-dark(#ddd5ca,#3b332a);--mud:light-dark(#8a5a33,#c48a58);--mudpale:light-dark(#ead9c6,#3c2b1d);--field:light-dark(#f6f0e7,#1e1812);--levee:light-dark(#3f7a3a,#82bd75);--red:light-dark(#c92a1e,#ff7a66);--blue:light-dark(#1d5fa8,#7db4ee)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.num{font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-weight:700;line-height:1.08;margin:0}
+h1{font-size:clamp(30px,5vw,44px)}h2{font-size:22px}p{margin:0;max-width:68ch}
+.band{padding:clamp(18px,3vw,36px) max(4vw,16px)}.in{max-width:1240px;margin:auto}
+button,select,input{font:inherit;color:inherit}button{min-height:44px;padding:0 16px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);cursor:pointer;font-weight:500}
+button:hover{border-color:var(--mud)}:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--mud)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.top p{color:var(--soft);margin-top:8px}.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px 24px;margin:20px 0 6px}
+.nums div span{display:block;color:var(--soft);font-size:15px}.nums .num{font-size:34px;color:var(--mud)}.nums .bad{color:var(--red)}
+svg{display:block;width:100%;touch-action:pan-y;font:500 13px Barlow,sans-serif}svg text{fill:var(--soft)}.lab{font-weight:600}
+.grab{cursor:ew-resize;touch-action:none}.chart h2{margin:18px 0 2px;font-size:19px}.chart small{color:var(--soft);font-size:14px}
+</style>
+<section class="band top"><div class="in">
+<h1>River crevasse tester</h1>
+<p>Lowermost Mississippi, today's riverbed and levees. Drag a crevasse along the river, or change its size below.</p>
+<div class="nums" id="nums" aria-live="polite"></div>
+<div class="chart">
+<h2>Water level and levee tops</h2><small>Feet above sea level. Upstream is on the left.</small><svg id="prof" height="330" role="img" aria-label="Water level and levee tops along the river"></svg>
+<h2>Room below the levee top</h2><small>Feet, on whichever bank is lower. Red is water over the levee.</small><svg id="room" height="210" role="img" aria-label="Room between the water and the levee top along the river"></svg>
+</div></div></section>
+
+<style>
+.ctl{background:var(--field)}.ctl .in{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px 44px}@media(max-width:860px){.ctl .in{grid-template-columns:minmax(0,1fr)}}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}.cr{background:var(--bg);border:1px solid var(--rule);border-radius:10px;padding:12px 16px;margin-top:12px}
+.cr header{display:flex;align-items:center;gap:10px;justify-content:space-between}.cr b{font-size:17px}.cr .two{display:grid;grid-template-columns:1fr 1fr;gap:4px 22px}.cr output{font-weight:600;float:right}.cr label{display:block;font-size:15px;color:var(--soft)}
+.cr .two{align-items:start}.side{margin-top:2px}.cr select{min-height:44px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);padding:0 8px;font-size:16px}@media(max-width:480px){.cr .two{grid-template-columns:1fr}}
+.flow output{font:700 26px "Barlow Semi Condensed",sans-serif;color:var(--mud)}.chk{display:flex;gap:12px;align-items:flex-start;margin-top:10px}.chk input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--mud);flex:none}
+#map{touch-action:manipulation}.note{color:var(--soft);font-size:15px;margin-top:6px}
+</style>
+<section class="band ctl"><div class="in">
+<div>
+<div class="flow"><label for="flow"><h2>Flood flow</h2></label><output id="flowOut"></output><input type="range" id="flow" min="800000" max="1900000" step="10000"><p class="note">At Red River Landing, with Bonnet Carré and the other spillways shut. The river is managed to keep about 1,250,000 ft³/s or less past New Orleans.</p></div>
+<h2 style="margin-top:26px">Crevasses</h2>
+<div class="row" id="presets"></div>
+<div id="list"></div>
+<div class="row"><button id="add">Add a crevasse</button><button id="undo">Undo</button><button id="keep">Keep to compare</button></div>
+<label class="chk"><input type="checkbox" id="clog"><span>River clogs below a crevasse<br><span class="note">On: as gauges show during Bonnet Carré openings. Off: a fixed riverbed, which lowers the river more.</span></span></label>
+</div>
+<div><h2>Where they are</h2><p class="note">Tap the river to add a crevasse there.</p><svg id="map" height="420" role="img" aria-label="Map of the river with crevasses"></svg>
+<div id="places"></div></div>
+</div></section>
+
+<style>.about .in{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:22px 44px}.about p{margin-top:6px}</style>
+<section class="band about"><div class="in">
+<div><h2>How good is it?</h2><p>On ordinary high water it matches 14 gauges to about half a foot. On three Bonnet Carré openings it was not tuned to (2018, 2019 and 2020), it was off by 0.4 to 0.7 ft along the middle of the river.</p></div>
+<div><h2>What it leaves out</h2><p>The river is steady, so there is no flood wave and no first rush. Crevasses keep the size you give them. The land behind never fills up, so very large ones upstream take too much. Above 1,400,000 ft³/s it goes beyond any flood it was checked on.</p></div>
+<div><h2>Levees</h2><p>Tops come from NOAA's elevation grid and are smoothed over about 2 miles. Downtown New Orleans has thin floodwalls the grid misses, so that stretch is an assumed straight line, drawn dashed. One west-bank spot near mile 211 reads about 5 ft lower than its neighbors in the grid, so check it before relying on it. This is a study tool, not for flood decisions.</p></div>
+</div></section>
+
+<script src="solver.js"></script>
+<script>
+{
+const FT=.3048,CFS=.028316847,$=i=>document.getElementById(i),LOW=45,HIGH=229,MAX=12,COL=['#1d5fa8'];
+const fmt=n=>Math.round(n).toLocaleString('en-US'),k3=n=>fmt(Math.round(n/1000)*1000);
+const WHERE=[['Baton Rouge',228.4],['Donaldsonville',173.6],['Bonnet Carré',128],['New Orleans',102.8],['Caernarvon',81.5],['Pointe à la Hache',48.7]];
+const even=(n,total,mid,gap)=>Array.from({length:n},(_,k)=>({mile:mid+(k-(n-1)/2)*gap,ft:Math.round(total/n/10)*10,side:'east'}));
+const PRE=[['Caernarvon 1927',()=>[{mile:81.5,ft:3500,side:'east'}]],['One big',()=>even(1,6400,105,0)],['Eight small, same total',()=>even(8,6400,105,5)],['Upstream',()=>even(1,3200,200,0)],['Downstream',()=>even(1,3200,60,0)],['None',()=>[]]];
+let R=null,S={flow:1500000,clog:true,list:PRE[0][1]()},past=[],kept=null,base=null,now=null,clogPower=0;
+const save=()=>{try{localStorage.setItem('river-crevasse',JSON.stringify(S))}catch(e){}};
+const clean=s=>s&&Array.isArray(s.list)?{flow:Math.min(1900000,Math.max(800000,+s.flow||1500000)),clog:s.clog!==false,list:s.list.slice(0,MAX).map(c=>({mile:Math.min(229,Math.max(45,+c.mile||100)),ft:Math.min(10000,Math.max(100,+c.ft||1000)),side:c.side==='west'?'west':'east'}))}:null;
+const remember=()=>{past.push(JSON.stringify(S));if(past.length>60)past.shift()};
+const cases=()=>S.list.map(c=>({mile:c.mile,width:c.ft*FT,side:c.side}));
+function room(r){const a=new Float64Array(R.n);for(let i=0;i<R.n;i++){const w=R.west[i]-r.westBank[i],e=R.east[i]-r.eastBank[i];a[i]=(isNaN(w)?e:isNaN(e)?w:Math.min(w,e))/FT}return a}
+function solve(){R.set.clog=S.clog?clogPower:0;base=RiverSolver.solve(R,S.flow*CFS,[]);now=S.list.length?RiverSolver.solve(R,S.flow*CFS,cases()):base;base.room=room(base);now.room=room(now)}
+const near=m=>RiverSolver.near(R,m);
+
+function line(x,y,a,f=1,lo=LOW,hi=HIGH){let d='',pen=false;for(let i=R.n-1;i>=0;i-=2){const m=R.mile[i];if(m<lo||m>hi)continue;const v=a[i]*f;if(isNaN(v)){pen=false;continue}d+=(pen?'L':'M')+x(m).toFixed(1)+' '+y(v).toFixed(1);pen=true}return d}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function axes(w,h,x,y,ticks,L,B){let s='';for(const t of ticks)s+=`<line x1="${L}" x2="${w-8}" y1="${y(t)}" y2="${y(t)}" stroke="var(--rule)"/><text x="${L-6}" y="${y(t)+4}" text-anchor="end">${t}</text>`;
+ const step=w<520?50:25;for(let m=50;m<=225;m+=step)s+=`<text x="${x(m)}" y="${h-B+17}" text-anchor="middle">${m}</text>`;return s+`<text x="${(L+w)/2}" y="${h-2}" text-anchor="middle">River mile (above Head of Passes)</text>`}
+function profile(){const s=$('prof'),w=s.clientWidth,h=330,L=30,T=22,B=38,x=m=>L+(HIGH-m)/(HIGH-LOW)*(w-L-10),y=v=>T+(1-v/56)*(h-T-B),water=line(x,y,now.level,1/FT);let o=axes(w,h,x,y,[0,10,20,30,40,50],L,B);
+ o+=`<path d="${water}L${x(LOW)} ${y(0)}L${x(HIGH)} ${y(0)}Z" fill="var(--mudpale)"/>`;
+ for(const k of['west','east']){const a=R[k],gap=k==='east'?[88.8,104.2]:[97.6,98.5],b=Float64Array.from(a,(v,i)=>R.mile[i]>gap[0]&&R.mile[i]<gap[1]?NaN:v);o+=`<path d="${line(x,y,b,1/FT)}" fill="none" stroke="var(--levee)" stroke-width="${k==='east'?2:1.2}"/><path d="${line(x,y,a,1/FT,...gap)}" fill="none" stroke="var(--levee)" stroke-dasharray="4 4" stroke-width="1.6"/>`}
+ if(kept)o+=`<path d="${line(x,y,kept.level,1/FT)}" fill="none" stroke="var(--blue)" stroke-width="1.8" stroke-dasharray="7 4"/>`;
+ if(S.list.length)o+=`<path d="${line(x,y,base.level,1/FT)}" fill="none" stroke="var(--soft)" stroke-width="1.5" stroke-dasharray="2 3"/>`;
+ o+=`<path d="${water}" fill="none" stroke="var(--mud)" stroke-width="2.6"/>`;
+ const lx=w<520?118:108,i=near(150);o+=`<text class="lab" x="${x(w<520?140:150)+4}" y="${y(R.east[i]/FT)-12}" style="fill:var(--levee)">Levee tops</text><text class="lab" x="${x(205)}" y="${y(now.level[near(205)]/FT)+34}" style="fill:var(--mud)">River</text>`;
+ const top=T-8;[['Baton Rouge',228.4,'start'],['New Orleans',102.8,'middle']].forEach(([n,m,a])=>{o+=`<line x1="${x(m)}" x2="${x(m)}" y1="${T}" y2="${h-B}" stroke="var(--rule)"/><text x="${x(m)}" y="${top}" text-anchor="${a}">${n}</text>`});
+ let ky=T+14;const key=(c,d,t)=>{o+=`<line x1="${w-170}" x2="${w-142}" y1="${ky-4}" y2="${ky-4}" stroke="${c}" stroke-width="2" stroke-dasharray="${d}"/><text x="${w-136}" y="${ky}">${t}</text>`;ky+=18};if(S.list.length)key('var(--soft)','2 3','Nothing open');if(kept)key('var(--blue)','7 4','Kept to compare');
+ S.list.forEach((c,j)=>{const X=x(c.mile),Y=y(now.level[near(c.mile)]/FT);o+=`<g class="grab" data-j="${j}"><rect x="${X-20}" y="${Y-26}" width="40" height="${h-B-Y+26}" fill="transparent"/><line x1="${X}" x2="${X}" y1="${Y}" y2="${y(0)}" stroke="var(--red)" stroke-width="2"/><circle cx="${X}" cy="${Y}" r="11" fill="var(--red)"/><text x="${X}" y="${Y+4.5}" text-anchor="middle" style="fill:var(--bg);font-weight:600">${j+1}</text></g>`});
+ s.innerHTML=o;s._mile=px=>HIGH-(px-L)/(w-L-10)*(HIGH-LOW)}
+function rooms(){const s=$('room'),w=s.clientWidth,h=210,L=30,T=8,B=38,x=m=>L+(HIGH-m)/(HIGH-LOW)*(w-L-10),a=now.room;let hi=8,lo=-2;for(let i=0;i<R.n;i++)if(R.mile[i]>LOW&&R.mile[i]<HIGH){if(!isNaN(a[i])){hi=Math.max(hi,a[i]);lo=Math.min(lo,a[i],base.room[i])}}hi=Math.ceil(Math.min(hi,20)/4)*4;lo=Math.floor(Math.max(lo,-12)/2)*2;const y=v=>T+(hi-Math.min(hi,Math.max(lo,v)))/(hi-lo)*(h-T-B),tk=[];for(let t=Math.ceil(lo/4)*4;t<=hi;t+=4)tk.push(t);
+ let o=axes(w,h,x,y,tk,L,B);const area=(f)=>{let d='';const b=Float64Array.from(a,v=>isNaN(v)?0:f(v));return line(x,y,b)+`L${x(LOW)} ${y(0)}L${x(HIGH)} ${y(0)}Z`};
+ o+=`<path d="${area(v=>Math.max(v,0))}" fill="var(--levee)" opacity=".28"/><path d="${area(v=>Math.min(v,0))}" fill="var(--red)" opacity=".85"/>`;if(S.list.length)o+=`<path d="${line(x,y,base.room)}" fill="none" stroke="var(--soft)" stroke-width="1.4" stroke-dasharray="2 3"/>`;if(kept)o+=`<path d="${line(x,y,kept.room)}" fill="none" stroke="var(--blue)" stroke-width="1.6" stroke-dasharray="7 4"/>`;
+ o+=`<path d="${line(x,y,a)}" fill="none" stroke="var(--ink)" stroke-width="1.8"/><line x1="${L}" x2="${w-8}" y1="${y(0)}" y2="${y(0)}" stroke="var(--red)" stroke-width="1.5"/>`;s.innerHTML=o}
+function map(){const s=$('map'),w=s.clientWidth,c=Math.cos(30*Math.PI/180),X0=-91.72*c,X1=-89.2*c,Y0=29.1,Y1=31.02,k=(w-20)/(X1-X0),h=k*(Y1-Y0)+20,ox=10,x=i=>ox+(R.lon[i]*c-X0)*k,y=i=>10+(Y1-R.lat[i])*k;s.setAttribute('height',h);let d='';for(let i=0;i<R.n;i+=3)d+=(i?'L':'M')+x(i).toFixed(1)+' '+y(i).toFixed(1);
+ let o=`<path d="${d}" fill="none" stroke="var(--mud)" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="transparent" stroke-width="34"/>`;
+ for(const [n,m,dx,dy,a] of[['Baton Rouge',228.4,10,-8,'start'],['Donaldsonville',173.6,-4,26,'end'],['New Orleans',102.8,2,-20,'start'],['Pointe à la Hache',48.7,-12,10,'end'],['Head of Passes',0,-12,4,'end'],['Red River Landing',302.4,12,4,'start']]){const i=near(m);o+=`<circle cx="${x(i)}" cy="${y(i)}" r="4" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.6"/><text x="${x(i)+dx}" y="${y(i)+dy}" text-anchor="${a}">${n}</text>`}
+ S.list.forEach((q,j)=>{const i=near(q.mile);o+=`<circle cx="${x(i)}" cy="${y(i)}" r="11" fill="var(--red)"/><text x="${x(i)}" y="${y(i)+4.5}" text-anchor="middle" style="fill:var(--bg);font-weight:600">${j+1}</text>`});s.innerHTML=o;
+ s._near=(px,py)=>{let b=1e9,n=0;for(let i=0;i<R.n;i+=2){if(R.mile[i]<LOW||R.mile[i]>HIGH)continue;const e=(x(i)-px)**2+(y(i)-py)**2;if(e<b){b=e;n=i}}return b<900?R.mile[n]:null}}
+function numbers(){let over=0,tight=0,seg=R.dx/1609.344;for(let i=0;i<R.n;i++)if(R.mile[i]>LOW&&R.mile[i]<HIGH){if(now.room[i]<0)over+=seg;if(now.room[i]<2)tight+=seg}let q=0;for(const t of now.take)q+=t/CFS;const drop=(m)=>(base.level[near(m)]-now.level[near(m)])/FT,lv=now.level[near(102.8)]/FT;
+ $('nums').innerHTML=[[`${lv.toFixed(1)} ft`,`Level at New Orleans${S.list.length?`, ${drop(102.8).toFixed(1)} ft lower`:''}`],[`${k3(q)}`,`ft³/s leaving the river${q?` (${Math.round(q/S.flow*100)}%)`:''}`],[`${Math.round(over)} ${Math.round(over)===1?'mile':'miles'}`,'of river over the levee',over>=.5],[`${Math.round(tight)} ${Math.round(tight)===1?'mile':'miles'}`,'with under 2 ft of room']].map(([a,b,c])=>`<div><div class="num${c?' bad':''}">${a}</div><span>${b}</span></div>`).join('');
+ $('places').innerHTML=S.list.length?`<h2 style="margin:14px 0 4px;font-size:19px">How far the river drops</h2>`+WHERE.map(([n,m])=>{const d=Math.max(0,drop(m));return`<div style="display:grid;grid-template-columns:130px 1fr 52px;gap:10px;align-items:center;padding:4px 0"><span>${n}</span><span style="height:12px;border-radius:3px;background:var(--mud);width:${Math.min(100,d/8*100)}%"></span><b style="text-align:right">${d.toFixed(1)} ft</b></div>`}).join(''):''}
+function list(){const el=$('list');if(el.children.length!==S.list.length||el.dataset.n!==String(S.list.length)){el.dataset.n=S.list.length;el.innerHTML=S.list.map((c,j)=>`<div class="cr"><header><b>Crevasse ${j+1}</b><span class="note" id="t${j}"></span><button data-x="${j}" aria-label="Remove crevasse ${j+1}">Remove</button></header><div class="two"><label>River mile<output id="om${j}"></output><input type="range" id="m${j}" data-k="mile" data-j="${j}" min="45" max="229" step=".5"></label><label>Width<output id="ow${j}"></output><input type="range" id="w${j}" data-k="ft" data-j="${j}" min="100" max="10000" step="100"></label></div><label class="side">Bank <select id="s${j}" data-k="side" data-j="${j}"><option value="east">East (left)</option><option value="west">West (right)</option></select></label></div>`).join('')}
+ S.list.forEach((c,j)=>{$('m'+j).value=c.mile;$('w'+j).value=c.ft;$('s'+j).value=c.side;$('om'+j).textContent=(+c.mile).toFixed(1);$('ow'+j).textContent=fmt(c.ft)+' ft';$('t'+j).textContent=`takes ${k3(now.take[j]/CFS)} ft³/s`});
+ $('flow').value=S.flow;$('flowOut').textContent=fmt(S.flow)+' ft³/s';$('clog').checked=S.clog;$('add').disabled=S.list.length>=MAX;$('undo').disabled=!past.length;$('keep').textContent=kept?'Stop comparing':'Keep to compare'}
+let wait=0;function draw(){if(wait||!R)return;wait=requestAnimationFrame(()=>{wait=0;solve();list();numbers();profile();rooms();map();save()})}
+$('presets').innerHTML=PRE.map(([n],i)=>`<button data-p="${i}">${n}</button>`).join('');
+$('presets').onclick=e=>{const b=e.target.closest('button');if(!b)return;remember();S.list=PRE[b.dataset.p][1]();draw()};
+$('flow').onpointerdown=remember;$('flow').oninput=e=>{S.flow=+e.target.value;draw()};$('clog').onchange=e=>{remember();S.clog=e.target.checked;draw()};
+$('list').addEventListener('pointerdown',e=>{if(e.target.dataset.k)remember()});
+$('list').addEventListener('input',e=>{const k=e.target.dataset.k,c=S.list[e.target.dataset.j];if(!k||!c)return;c[k]=k==='side'?e.target.value:+e.target.value;draw()});
+$('list').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;remember();S.list.splice(+b.dataset.x,1);$('list').dataset.n='';draw()});
+const put=m=>{if(S.list.length>=MAX)return;remember();S.list.push({mile:Math.round(m*2)/2,ft:3000,side:'east'});draw()};
+$('add').onclick=()=>put(S.list.length?Math.max(50,S.list[S.list.length-1].mile-15):105);$('undo').onclick=()=>{const p=past.pop();if(p){S=clean(JSON.parse(p))||S;$('list').dataset.n='';draw()}};
+$('keep').onclick=()=>{kept=kept?null:{level:now.level.slice(),room:now.room.slice()};draw()};
+$('map').onclick=e=>{const r=$('map').getBoundingClientRect(),m=$('map')._near&&$('map')._near(e.clientX-r.left,e.clientY-r.top);if(m!=null)put(m)};
+let held=-1;$('prof').addEventListener('pointerdown',e=>{const g=e.target.closest('.grab');if(!g)return;held=+g.dataset.j;remember();$('prof').setPointerCapture(e.pointerId);e.preventDefault()});
+$('prof').addEventListener('pointermove',e=>{if(held<0||!S.list[held])return;const r=$('prof').getBoundingClientRect();S.list[held].mile=Math.round(Math.min(229,Math.max(45,$('prof')._mile(e.clientX-r.left)))*2)/2;draw()});
+for(const k of['pointerup','pointercancel'])$('prof').addEventListener(k,()=>held=-1);
+const size=new ResizeObserver(draw);size.observe($('prof'));
+function start(d){let s=clean(d&&d.list?d:null);if(!s)try{s=clean(JSON.parse(localStorage.getItem('river-crevasse')))}catch(e){}if(s)S=s;window.claude?.hot?.snapshot?.(()=>S);
+ $('nums').textContent='Loading the river…';fetch('river.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{R=RiverSolver.unpack(j);clogPower=R.set.clog;draw()}).catch(()=>{$('nums').textContent='The river data did not load. Reload the page to try again.'})}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body></html>

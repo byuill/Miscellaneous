@@ -1,0 +1,2072 @@
+{
+ "flood_cfs": 1500000.0,
+ "same_width": [
+  {
+   "mile": 50.0,
+   "taken_cfs": 106791.44153876614,
+   "lowered_ft": {
+    "Venice": 0.06,
+    "Empire": 0.21,
+    "Pointe a la Hache": 0.4,
+    "Caernarvon": 0.42,
+    "New Orleans": 0.36,
+    "Bonnet Carre": 0.29,
+    "Reserve": 0.27,
+    "Donaldsonville": 0.2,
+    "Baton Rouge": 0.12,
+    "Red River Landing": 0.06
+   },
+   "most_lowered_ft": 0.55,
+   "most_lowered_mile": 50.1,
+   "mean_lowered_ft": 0.29,
+   "miles_under_2ft": 52.2,
+   "miles_over": 9.4,
+   "miles_lowered_1ft": 0.0
+  },
+  {
+   "mile": 57.5,
+   "taken_cfs": 145294.26070422083,
+   "lowered_ft": {
+    "Venice": 0.08,
+    "Empire": 0.28,
+    "Pointe a la Hache": 0.54,
+    "Caernarvon": 0.66,
+    "New Orleans": 0.56,
+    "Bonnet Carre": 0.46,
+    "Reserve": 0.42,
+    "Donaldsonville": 0.32,
+    "Baton Rouge": 0.19,
+    "Red River Landing": 0.09
+   },
+   "most_lowered_ft": 0.8,
+   "most_lowered_mile": 57.6,
+   "mean_lowered_ft": 0.44,
+   "miles_under_2ft": 48.8,
+   "miles_over": 8.9,
+   "miles_lowered_1ft": 0.0
+  },
+  {
+   "mile": 65.0,
+   "taken_cfs": 177823.38822190065,
+   "lowered_ft": {
+    "Venice": 0.09,
+    "Empire": 0.34,
+    "Pointe a la Hache": 0.66,
+    "Caernarvon": 0.94,
+    "New Orleans": 0.81,
+    "Bonnet Carre": 0.65,
+    "Reserve": 0.59,
+    "Donaldsonville": 0.45,
+    "Baton Rouge": 0.27,
+    "Red River Landing": 0.13
+   },
+   "most_lowered_ft": 1.09,
+   "most_lowered_mile": 65.1,
+   "mean_lowered_ft": 0.61,
+   "miles_under_2ft": 47.0,
+   "miles_over": 7.8,
+   "miles_lowered_1ft": 9.7
+  },
+  {
+   "mile": 72.5,
+   "taken_cfs": 208767.77239614952,
+   "lowered_ft": {
+    "Venice": 0.11,
+    "Empire": 0.4,
+    "Pointe a la Hache": 0.77,
+    "Caernarvon": 1.26,
+    "New Orleans": 1.07,
+    "Bonnet Carre": 0.87,
+    "Reserve": 0.79,
+    "Donaldsonville": 0.6,
+    "Baton Rouge": 0.36,
+    "Red River Landing": 0.17
+   },
+   "most_lowered_ft": 1.37,
+   "most_lowered_mile": 72.6,
+   "mean_lowered_ft": 0.79,
+   "miles_under_2ft": 45.1,
+   "miles_over": 7.1,
+   "miles_lowered_1ft": 51.4
+  },
+  {
+   "mile": 80.0,
+   "taken_cfs": 230620.90501550448,
+   "lowered_ft": {
+    "Venice": 0.12,
+    "Empire": 0.44,
+    "Pointe a la Hache": 0.85,
+    "Caernarvon": 1.58,
+    "New Orleans": 1.34,
+    "Bonnet Carre": 1.08,
+    "Reserve": 0.99,
+    "Donaldsonville": 0.75,
+    "Baton Rouge": 0.44,
+    "Red River Landing": 0.21
+   },
+   "most_lowered_ft": 1.6,
+   "most_lowered_mile": 80.2,
+   "mean_lowered_ft": 0.95,
+   "miles_under_2ft": 41.4,
+   "miles_over": 6.6,
+   "miles_lowered_1ft": 81.6
+  },
+  {
+   "mile": 87.5,
+   "taken_cfs": 214422.23723904678,
+   "lowered_ft": {
+    "Venice": 0.11,
+    "Empire": 0.41,
+    "Pointe a la Hache": 0.79,
+    "Caernarvon": 1.3,
+    "New Orleans": 1.45,
+    "Bonnet Carre": 1.17,
+    "Reserve": 1.07,
+    "Donaldsonville": 0.81,
+    "Baton Rouge": 0.48,
+    "Red River Landing": 0.22
+   },
+   "most_lowered_ft": 1.63,
+   "most_lowered_mile": 87.9,
+   "mean_lowered_ft": 0.99,
+   "miles_under_2ft": 40.4,
+   "miles_over": 6.2,
+   "miles_lowered_1ft": 85.0
+  },
+  {
+   "mile": 95.0,
+   "taken_cfs": 209054.55318221857,
+   "lowered_ft": {
+    "Venice": 0.11,
+    "Empire": 0.4,
+    "Pointe a la Hache": 0.78,
+    "Caernarvon": 1.26,
+    "New Orleans": 1.63,
+    "Bonnet Carre": 1.31,
+    "Reserve": 1.19,
+    "Donaldsonville": 0.91,
+    "Baton Rouge": 0.53,
+    "Red River Landing": 0.25
+   },
+   "most_lowered_ft": 1.72,
+   "most_lowered_mile": 95.2,
+   "mean_lowered_ft": 1.05,
+   "miles_under_2ft": 38.8,
+   "miles_over": 5.7,
+   "miles_lowered_1ft": 100.0
+  },
+  {
+   "mile": 101.0,
+   "taken_cfs": 194583.11620676445,
+   "lowered_ft": {
+    "Venice": 0.1,
+    "Empire": 0.37,
+    "Pointe a la Hache": 0.72,
+    "Caernarvon": 1.18,
+    "New Orleans": 1.65,
+    "Bonnet Carre": 1.33,
+    "Reserve": 1.21,
+    "Donaldsonville": 0.92,
+    "Baton Rouge": 0.54,
+    "Red River Landing": 0.25
+   },
+   "most_lowered_ft": 1.67,
+   "most_lowered_mile": 101.1,
+   "mean_lowered_ft": 1.04,
+   "miles_under_2ft": 38.5,
+   "miles_over": 5.7,
+   "miles_lowered_1ft": 95.7
+  },
+  {
+   "mile": 102.5,
+   "taken_cfs": 206201.06929996883,
+   "lowered_ft": {
+    "Venice": 0.11,
+    "Empire": 0.4,
+    "Pointe a la Hache": 0.76,
+    "Caernarvon": 1.25,
+    "New Orleans": 1.81,
+    "Bonnet Carre": 1.46,
+    "Reserve": 1.33,
+    "Donaldsonville": 1.01,
+    "Baton Rouge": 0.59,
+    "Red River Landing": 0.28
+   },
+   "most_lowered_ft": 1.82,
+   "most_lowered_mile": 102.5,
+   "mean_lowered_ft": 1.12,
+   "miles_under_2ft": 36.4,
+   "miles_over": 5.6,
+   "miles_lowered_1ft": 112.3
+  },
+  {
+   "mile": 104.0,
+   "taken_cfs": 223389.7200684558,
+   "lowered_ft": {
+    "Venice": 0.12,
+    "Empire": 0.43,
+    "Pointe a la Hache": 0.83,
+    "Caernarvon": 1.35,
+    "New Orleans": 1.76,
+    "Bonnet Carre": 1.62,
+    "Reserve": 1.48,
+    "Donaldsonville": 1.12,
+    "Baton Rouge": 0.66,
+    "Red River Landing": 0.31
+   },
+   "most_lowered_ft": 2.0,
+   "most_lowered_mile": 104.2,
+   "mean_lowered_ft": 1.23,
+   "miles_under_2ft": 33.9,
+   "miles_over": 5.3,
+   "miles_lowered_1ft": 129.4
+  },
+  {
+   "mile": 110.0,
+   "taken_cfs": 266864.6132130261,
+   "lowered_ft": {
+    "Venice": 0.14,
+    "Empire": 0.51,
+    "Pointe a la Hache": 0.98,
+    "Caernarvon": 1.6,
+    "New Orleans": 2.09,
+    "Bonnet Carre": 2.12,
+    "Reserve": 1.93,
+    "Donaldsonville": 1.46,
+    "Baton Rouge": 0.85,
+    "Red River Landing": 0.4
+   },
+   "most_lowered_ft": 2.53,
+   "most_lowered_mile": 110.1,
+   "mean_lowered_ft": 1.55,
+   "miles_under_2ft": 26.5,
+   "miles_over": 4.3,
+   "miles_lowered_1ft": 169.1
+  },
+  {
+   "mile": 117.5,
+   "taken_cfs": 313192.65883267764,
+   "lowered_ft": {
+    "Venice": 0.17,
+    "Empire": 0.59,
+    "Pointe a la Hache": 1.14,
+    "Caernarvon": 1.87,
+    "New Orleans": 2.44,
+    "Bonnet Carre": 2.76,
+    "Reserve": 2.51,
+    "Donaldsonville": 1.89,
+    "Baton Rouge": 1.1,
+    "Red River Landing": 0.51
+   },
+   "most_lowered_ft": 3.08,
+   "most_lowered_mile": 117.7,
+   "mean_lowered_ft": 1.92,
+   "miles_under_2ft": 17.3,
+   "miles_over": 2.5,
+   "miles_lowered_1ft": 187.2
+  },
+  {
+   "mile": 125.0,
+   "taken_cfs": 339566.3267196901,
+   "lowered_ft": {
+    "Venice": 0.18,
+    "Empire": 0.64,
+    "Pointe a la Hache": 1.23,
+    "Caernarvon": 2.03,
+    "New Orleans": 2.64,
+    "Bonnet Carre": 3.46,
+    "Reserve": 3.15,
+    "Donaldsonville": 2.36,
+    "Baton Rouge": 1.37,
+    "Red River Landing": 0.63
+   },
+   "most_lowered_ft": 3.59,
+   "most_lowered_mile": 125.1,
+   "mean_lowered_ft": 2.25,
+   "miles_under_2ft": 12.1,
+   "miles_over": 1.5,
+   "miles_lowered_1ft": 187.2
+  },
+  {
+   "mile": 132.5,
+   "taken_cfs": 292441.05536222627,
+   "lowered_ft": {
+    "Venice": 0.16,
+    "Empire": 0.55,
+    "Pointe a la Hache": 1.07,
+    "Caernarvon": 1.75,
+    "New Orleans": 2.28,
+    "Bonnet Carre": 2.81,
+    "Reserve": 3.06,
+    "Donaldsonville": 2.29,
+    "Baton Rouge": 1.33,
+    "Red River Landing": 0.62
+   },
+   "most_lowered_ft": 3.21,
+   "most_lowered_mile": 132.6,
+   "mean_lowered_ft": 2.07,
+   "miles_under_2ft": 12.3,
+   "miles_over": 1.5,
+   "miles_lowered_1ft": 187.2
+  },
+  {
+   "mile": 140.0,
+   "taken_cfs": 287593.3203071124,
+   "lowered_ft": {
+    "Venice": 0.15,
+    "Empire": 0.55,
+    "Pointe a la Hache": 1.05,
+    "Caernarvon": 1.73,
+    "New Orleans": 2.25,
+    "Bonnet Carre": 2.76,
+    "Reserve": 2.93,
+    "Donaldsonville": 2.46,
+    "Baton Rouge": 1.43,
+    "Red River Landing": 0.66
+   },
+   "most_lowered_ft": 3.25,
+   "most_lowered_mile": 140.9,
+   "mean_lowered_ft": 2.12,
+   "miles_under_2ft": 12.1,
+   "miles_over": 1.4,
+   "miles_lowered_1ft": 187.0
+  },
+  {
+   "mile": 147.5,
+   "taken_cfs": 356326.117827961,
+   "lowered_ft": {
+    "Venice": 0.19,
+    "Empire": 0.67,
+    "Pointe a la Hache": 1.29,
+    "Caernarvon": 2.12,
+    "New Orleans": 2.77,
+    "Bonnet Carre": 3.41,
+    "Reserve": 3.61,
+    "Donaldsonville": 3.35,
+    "Baton Rouge": 1.92,
+    "Red River Landing": 0.88
+   },
+   "most_lowered_ft": 4.15,
+   "most_lowered_mile": 147.6,
+   "mean_lowered_ft": 2.72,
+   "miles_under_2ft": 8.3,
+   "miles_over": 1.0,
+   "miles_lowered_1ft": 187.2
+  },
+  {
+   "mile": 155.0,
+   "taken_cfs": 332237.9032509068,
+   "lowered_ft": {
+    "Venice": 0.18,
+    "Empire": 0.63,
+    "Pointe a la Hache": 1.21,
+    "Caernarvon": 1.98,
+    "New Orleans": 2.58,
+    "Bonnet Carre": 3.18,
+    "Reserve": 3.37,
+    "Donaldsonville": 3.38,
+    "Baton Rouge": 1.94,
+    "Red River Landing": 0.89
+   },
+   "most_lowered_ft": 3.95,
+   "most_lowered_mile": 155.4,
+   "mean_lowered_ft": 2.63,
+   "miles_under_2ft": 8.2,
+   "miles_over": 1.0,
+   "miles_lowered_1ft": 187.2
+  },
+  {
+   "mile": 162.5,
+   "taken_cfs": 349523.7646841819,
+   "lowered_ft": {
+    "Venice": 0.19,
+    "Empire": 0.66,
+    "Pointe a la Hache": 1.26,
+    "Caernarvon": 2.08,
+    "New Orleans": 2.71,
+    "Bonnet Carre": 3.34,
+    "Reserve": 3.55,
+    "Donaldsonville": 3.92,
+    "Baton Rouge": 2.23,
+    "Red River Landing": 1.02
+   },
+   "most_lowered_ft": 4.3,
+   "most_lowered_mile": 162.6,
+   "mean_lowered_ft": 2.86,
+   "miles_under_2ft": 5.7,
+   "miles_over": 1.0,
+   "miles_lowered_1ft": 187.2
+  },
+  {
+   "mile": 170.0,
+   "taken_cfs": 327629.3902487045,
+   "lowered_ft": {
+    "Venice": 0.18,
+    "Empire": 0.62,
+    "Pointe a la Hache": 1.19,
+    "Caernarvon": 1.96,
+    "New Orleans": 2.55,
+    "Bonnet Carre": 3.14,
+    "Reserve": 3.33,
+    "Donaldsonville": 4.03,
+    "Baton Rouge": 2.29,
+    "Red River Landing": 1.04
+   },
+   "most_lowered_ft": 4.14,
+   "most_lowered_mile": 170.1,
+   "mean_lowered_ft": 2.77,
+   "miles_under_2ft": 5.5,
+   "miles_over": 1.0,
+   "miles_lowered_1ft": 187.2
+  },
+  {
+   "mile": 177.5,
+   "taken_cfs": 453587.6453938223,
+   "lowered_ft": {
+    "Venice": 0.25,
+    "Empire": 0.84,
+    "Pointe a la Hache": 1.61,
+    "Caernarvon": 2.68,
+    "New Orleans": 3.49,
+    "Bonnet Carre": 4.31,
+    "Reserve": 4.57,
+    "Donaldsonville": 5.46,
+    "Baton Rouge": 3.36,
+    "Red River Landing": 1.5
+   },
+   "most_lowered_ft": 5.84,
+   "most_lowered_mile": 179.1,
+   "mean_lowered_ft": 3.89,
+   "miles_under_2ft": 1.0,
+   "miles_over": 0.0,
+   "miles_lowered_1ft": 187.2
+  },
+  {
+   "mile": 185.0,
+   "taken_cfs": 384787.01671327086,
+   "lowered_ft": {
+    "Venice": 0.21,
+    "Empire": 0.72,
+    "Pointe a la Hache": 1.38,
+    "Caernarvon": 2.29,
+    "New Orleans": 2.98,
+    "Bonnet Carre": 3.67,
+    "Reserve": 3.9,
+    "Donaldsonville": 4.65,
+    "Baton Rouge": 3.12,
+    "Red River Landing": 1.4
+   },
+   "most_lowered_ft": 5.1,
+   "most_lowered_mile": 185.1,
+   "mean_lowered_ft": 3.39,
+   "miles_under_2ft": 1.4,
+   "miles_over": 0.0,
+   "miles_lowered_1ft": 187.2
+  },
+  {
+   "mile": 192.5,
+   "taken_cfs": 355625.78566161933,
+   "lowered_ft": {
+    "Venice": 0.19,
+    "Empire": 0.67,
+    "Pointe a la Hache": 1.29,
+    "Caernarvon": 2.12,
+    "New Orleans": 2.76,
+    "Bonnet Carre": 3.4,
+    "Reserve": 3.61,
+    "Donaldsonville": 4.31,
+    "Baton Rouge": 3.18,
+    "Red River Landing": 1.43
+   },
+   "most_lowered_ft": 4.73,
+   "most_lowered_mile": 193.0,
+   "mean_lowered_ft": 3.21,
+   "miles_under_2ft": 1.2,
+   "miles_over": 0.0,
+   "miles_lowered_1ft": 187.2
+  },
+  {
+   "mile": 200.0,
+   "taken_cfs": 447109.97280485975,
+   "lowered_ft": {
+    "Venice": 0.24,
+    "Empire": 0.83,
+    "Pointe a la Hache": 1.59,
+    "Caernarvon": 2.64,
+    "New Orleans": 3.44,
+    "Bonnet Carre": 4.25,
+    "Reserve": 4.51,
+    "Donaldsonville": 5.39,
+    "Baton Rouge": 4.29,
+    "Red River Landing": 1.89
+   },
+   "most_lowered_ft": 6.03,
+   "most_lowered_mile": 200.2,
+   "mean_lowered_ft": 4.07,
+   "miles_under_2ft": 0.0,
+   "miles_over": 0.0,
+   "miles_lowered_1ft": 187.2
+  },
+  {
+   "mile": 207.5,
+   "taken_cfs": 378404.5803687542,
+   "lowered_ft": {
+    "Venice": 0.2,
+    "Empire": 0.71,
+    "Pointe a la Hache": 1.36,
+    "Caernarvon": 2.25,
+    "New Orleans": 2.93,
+    "Bonnet Carre": 3.61,
+    "Reserve": 3.83,
+    "Donaldsonville": 4.58,
+    "Baton Rouge": 3.97,
+    "Red River Landing": 1.76
+   },
+   "most_lowered_ft": 5.09,
+   "most_lowered_mile": 207.6,
+   "mean_lowered_ft": 3.49,
+   "miles_under_2ft": 1.0,
+   "miles_over": 0.0,
+   "miles_lowered_1ft": 187.2
+  },
+  {
+   "mile": 215.0,
+   "taken_cfs": 478585.23752443935,
+   "lowered_ft": {
+    "Venice": 0.26,
+    "Empire": 0.89,
+    "Pointe a la Hache": 1.7,
+    "Caernarvon": 2.82,
+    "New Orleans": 3.67,
+    "Bonnet Carre": 4.54,
+    "Reserve": 4.82,
+    "Donaldsonville": 5.76,
+    "Baton Rouge": 5.52,
+    "Red River Landing": 2.38
+   },
+   "most_lowered_ft": 6.56,
+   "most_lowered_mile": 215.2,
+   "mean_lowered_ft": 4.43,
+   "miles_under_2ft": 0.0,
+   "miles_over": 0.0,
+   "miles_lowered_1ft": 187.2
+  },
+  {
+   "mile": 222.5,
+   "taken_cfs": 434156.6487148154,
+   "lowered_ft": {
+    "Venice": 0.24,
+    "Empire": 0.81,
+    "Pointe a la Hache": 1.55,
+    "Caernarvon": 2.57,
+    "New Orleans": 3.35,
+    "Bonnet Carre": 4.13,
+    "Reserve": 4.38,
+    "Donaldsonville": 5.23,
+    "Baton Rouge": 5.63,
+    "Red River Landing": 2.43
+   },
+   "most_lowered_ft": 6.01,
+   "most_lowered_mile": 222.6,
+   "mean_lowered_ft": 4.05,
+   "miles_under_2ft": 0.0,
+   "miles_over": 0.0,
+   "miles_lowered_1ft": 187.2
+  }
+ ],
+ "same_flow_250k": [
+  {
+   "mile": 50.0,
+   "taken_cfs": 0.0,
+   "lowered_ft": {
+    "Venice": 0.13,
+    "Empire": 0.48,
+    "Pointe a la Hache": 0.92,
+    "Caernarvon": 0.96,
+    "New Orleans": 0.82,
+    "Bonnet Carre": 0.66,
+    "Reserve": 0.6,
+    "Donaldsonville": 0.46,
+    "Baton Rouge": 0.27,
+    "Red River Landing": 0.13
+   },
+   "most_lowered_ft": 1.24,
+   "most_lowered_mile": 50.1,
+   "mean_lowered_ft": 0.66,
+   "miles_under_2ft": 47.0,
+   "miles_over": 7.8,
+   "miles_lowered_1ft": 26.3
+  },
+  {
+   "mile": 57.5,
+   "taken_cfs": 0.0,
+   "lowered_ft": {
+    "Venice": 0.13,
+    "Empire": 0.48,
+    "Pointe a la Hache": 0.92,
+    "Caernarvon": 1.11,
+    "New Orleans": 0.95,
+    "Bonnet Carre": 0.76,
+    "Reserve": 0.7,
+    "Donaldsonville": 0.53,
+    "Baton Rouge": 0.32,
+    "Red River Landing": 0.15
+   },
+   "most_lowered_ft": 1.36,
+   "most_lowered_mile": 57.6,
+   "mean_lowered_ft": 0.75,
+   "miles_under_2ft": 46.2,
+   "miles_over": 7.3,
+   "miles_lowered_1ft": 41.0
+  },
+  {
+   "mile": 65.0,
+   "taken_cfs": 0.0,
+   "lowered_ft": {
+    "Venice": 0.13,
+    "Empire": 0.48,
+    "Pointe a la Hache": 0.92,
+    "Caernarvon": 1.31,
+    "New Orleans": 1.12,
+    "Bonnet Carre": 0.9,
+    "Reserve": 0.82,
+    "Donaldsonville": 0.63,
+    "Baton Rouge": 0.37,
+    "Red River Landing": 0.17
+   },
+   "most_lowered_ft": 1.51,
+   "most_lowered_mile": 65.1,
+   "mean_lowered_ft": 0.85,
+   "miles_under_2ft": 44.1,
+   "miles_over": 6.8,
+   "miles_lowered_1ft": 64.9
+  },
+  {
+   "mile": 72.5,
+   "taken_cfs": 0.0,
+   "lowered_ft": {
+    "Venice": 0.13,
+    "Empire": 0.48,
+    "Pointe a la Hache": 0.92,
+    "Caernarvon": 1.5,
+    "New Orleans": 1.28,
+    "Bonnet Carre": 1.03,
+    "Reserve": 0.94,
+    "Donaldsonville": 0.72,
+    "Baton Rouge": 0.42,
+    "Red River Landing": 0.2
+   },
+   "most_lowered_ft": 1.63,
+   "most_lowered_mile": 72.6,
+   "mean_lowered_ft": 0.94,
+   "miles_under_2ft": 42.0,
+   "miles_over": 6.6,
+   "miles_lowered_1ft": 79.5
+  },
+  {
+   "mile": 80.0,
+   "taken_cfs": 0.0,
+   "lowered_ft": {
+    "Venice": 0.13,
+    "Empire": 0.48,
+    "Pointe a la Hache": 0.92,
+    "Caernarvon": 1.7,
+    "New Orleans": 1.45,
+    "Bonnet Carre": 1.17,
+    "Reserve": 1.07,
+    "Donaldsonville": 0.81,
+    "Baton Rouge": 0.48,
+    "Red River Landing": 0.22
+   },
+   "most_lowered_ft": 1.73,
+   "most_lowered_mile": 80.2,
+   "mean_lowered_ft": 1.03,
+   "miles_under_2ft": 40.4,
+   "miles_over": 6.2,
+   "miles_lowered_1ft": 93.8
+  },
+  {
+   "mile": 87.5,
+   "taken_cfs": 0.0,
+   "lowered_ft": {
+    "Venice": 0.13,
+    "Empire": 0.48,
+    "Pointe a la Hache": 0.92,
+    "Caernarvon": 1.51,
+    "New Orleans": 1.68,
+    "Bonnet Carre": 1.35,
+    "Reserve": 1.24,
+    "Donaldsonville": 0.94,
+    "Baton Rouge": 0.55,
+    "Red River Landing": 0.26
+   },
+   "most_lowered_ft": 1.9,
+   "most_lowered_mile": 87.9,
+   "mean_lowered_ft": 1.14,
+   "miles_under_2ft": 38.3,
+   "miles_over": 5.7,
+   "miles_lowered_1ft": 113.7
+  },
+  {
+   "mile": 95.0,
+   "taken_cfs": 0.0,
+   "lowered_ft": {
+    "Venice": 0.13,
+    "Empire": 0.48,
+    "Pointe a la Hache": 0.92,
+    "Caernarvon": 1.51,
+    "New Orleans": 1.93,
+    "Bonnet Carre": 1.55,
+    "Reserve": 1.42,
+    "Donaldsonville": 1.08,
+    "Baton Rouge": 0.63,
+    "Red River Landing": 0.3
+   },
+   "most_lowered_ft": 2.04,
+   "most_lowered_mile": 95.2,
+   "mean_lowered_ft": 1.25,
+   "miles_under_2ft": 34.9,
+   "miles_over": 5.3,
+   "miles_lowered_1ft": 130.4
+  },
+  {
+   "mile": 101.0,
+   "taken_cfs": 0.0,
+   "lowered_ft": {
+    "Venice": 0.13,
+    "Empire": 0.48,
+    "Pointe a la Hache": 0.92,
+    "Caernarvon": 1.51,
+    "New Orleans": 2.1,
+    "Bonnet Carre": 1.69,
+    "Reserve": 1.54,
+    "Donaldsonville": 1.17,
+    "Baton Rouge": 0.69,
+    "Red River Landing": 0.32
+   },
+   "most_lowered_ft": 2.13,
+   "most_lowered_mile": 101.1,
+   "mean_lowered_ft": 1.32,
+   "miles_under_2ft": 32.1,
+   "miles_over": 5.2,
+   "miles_lowered_1ft": 138.7
+  },
+  {
+   "mile": 102.5,
+   "taken_cfs": 0.0,
+   "lowered_ft": {
+    "Venice": 0.13,
+    "Empire": 0.48,
+    "Pointe a la Hache": 0.92,
+    "Caernarvon": 1.51,
+    "New Orleans": 2.19,
+    "Bonnet Carre": 1.76,
+    "Reserve": 1.6,
+    "Donaldsonville": 1.21,
+    "Baton Rouge": 0.71,
+    "Red River Landing": 0.33
+   },
+   "most_lowered_ft": 2.2,
+   "most_lowered_mile": 102.5,
+   "mean_lowered_ft": 1.35,
+   "miles_under_2ft": 31.1,
+   "miles_over": 5.1,
+   "miles_lowered_1ft": 143.4
+  },
+  {
+   "mile": 104.0,
+   "taken_cfs": 0.0,
+   "lowered_ft": {
+    "Venice": 0.13,
+    "Empire": 0.48,
+    "Pointe a la Hache": 0.92,
+    "Caernarvon": 1.51,
+    "New Orleans": 1.96,
+    "Bonnet Carre": 1.8,
+    "Reserve": 1.64,
+    "Donaldsonville": 1.24,
+    "Baton Rouge": 0.73,
+    "Red River Landing": 0.34
+   },
+   "most_lowered_ft": 2.23,
+   "most_lowered_mile": 104.2,
+   "mean_lowered_ft": 1.37,
+   "miles_under_2ft": 30.3,
+   "miles_over": 5.1,
+   "miles_lowered_1ft": 145.9
+  },
+  {
+   "mile": 110.0,
+   "taken_cfs": 0.0,
+   "lowered_ft": {
+    "Venice": 0.13,
+    "Empire": 0.48,
+    "Pointe a la Hache": 0.92,
+    "Caernarvon": 1.51,
+    "New Orleans": 1.96,
+    "Bonnet Carre": 1.99,
+    "Reserve": 1.81,
+    "Donaldsonville": 1.37,
+    "Baton Rouge": 0.8,
+    "Red River Landing": 0.38
+   },
+   "most_lowered_ft": 2.38,
+   "most_lowered_mile": 110.1,
+   "mean_lowered_ft": 1.46,
+   "miles_under_2ft": 28.3,
+   "miles_over": 5.0,
+   "miles_lowered_1ft": 156.7
+  },
+  {
+   "mile": 117.5,
+   "taken_cfs": 0.0,
+   "lowered_ft": {
+    "Venice": 0.13,
+    "Empire": 0.48,
+    "Pointe a la Hache": 0.92,
+    "Caernarvon": 1.51,
+    "New Orleans": 1.96,
+    "Bonnet Carre": 2.22,
+    "Reserve": 2.02,
+    "Donaldsonville": 1.53,
+    "Baton Rouge": 0.9,
+    "Red River Landing": 0.42
+   },
+   "most_lowered_ft": 2.47,
+   "most_lowered_mile": 117.7,
+   "mean_lowered_ft": 1.55,
+   "miles_under_2ft": 25.2,
+   "miles_over": 4.1,
+   "miles_lowered_1ft": 167.5
+  },
+  {
+   "mile": 125.0,
+   "taken_cfs": 0.0,
+   "lowered_ft": {
+    "Venice": 0.13,
+    "Empire": 0.48,
+    "Pointe a la Hache": 0.92,
+    "Caernarvon": 1.51,
+    "New Orleans": 1.96,
+    "Bonnet Carre": 2.57,
+    "Reserve": 2.34,
+    "Donaldsonville": 1.76,
+    "Baton Rouge": 1.03,
+    "Red River Landing": 0.48
+   },
+   "most_lowered_ft": 2.66,
+   "most_lowered_mile": 125.1,
+   "mean_lowered_ft": 1.68,
+   "miles_under_2ft": 19.5,
+   "miles_over": 3.2,
+   "miles_lowered_1ft": 179.0
+  },
+  {
+   "mile": 132.5,
+   "taken_cfs": 0.0,
+   "lowered_ft": {
+    "Venice": 0.13,
+    "Empire": 0.48,
+    "Pointe a la Hache": 0.92,
+    "Caernarvon": 1.51,
+    "New Orleans": 1.96,
+    "Bonnet Carre": 2.41,
+    "Reserve": 2.62,
+    "Donaldsonville": 1.97,
+    "Baton Rouge": 1.15,
+    "Red River Landing": 0.53
+   },
+   "most_lowered_ft": 2.75,
+   "most_lowered_mile": 132.6,
+   "mean_lowered_ft": 1.78,
+   "miles_under_2ft": 15.0,
+   "miles_over": 2.2,
+   "miles_lowered_1ft": 179.0
+  },
+  {
+   "mile": 140.0,
+   "taken_cfs": 0.0,
+   "lowered_ft": {
+    "Venice": 0.13,
+    "Empire": 0.48,
+    "Pointe a la Hache": 0.92,
+    "Caernarvon": 1.51,
+    "New Orleans": 1.96,
+    "Bonnet Carre": 2.41,
+    "Reserve": 2.55,
+    "Donaldsonville": 2.15,
+    "Baton Rouge": 1.25,
+    "Red River Landing": 0.58
+   },
+   "most_lowered_ft": 2.84,
+   "most_lowered_mile": 140.9,
+   "mean_lowered_ft": 1.85,
+   "miles_under_2ft": 12.8,
+   "miles_over": 1.9,
+   "miles_lowered_1ft": 179.0
+  },
+  {
+   "mile": 147.5,
+   "taken_cfs": 0.0,
+   "lowered_ft": {
+    "Venice": 0.13,
+    "Empire": 0.48,
+    "Pointe a la Hache": 0.92,
+    "Caernarvon": 1.51,
+    "New Orleans": 1.96,
+    "Bonnet Carre": 2.41,
+    "Reserve": 2.55,
+    "Donaldsonville": 2.38,
+    "Baton Rouge": 1.38,
+    "Red River Landing": 0.64
+   },
+   "most_lowered_ft": 2.93,
+   "most_lowered_mile": 147.6,
+   "mean_lowered_ft": 1.94,
+   "miles_under_2ft": 12.1,
+   "miles_over": 1.5,
+   "miles_lowered_1ft": 179.0
+  },
+  {
+   "mile": 155.0,
+   "taken_cfs": 0.0,
+   "lowered_ft": {
+    "Venice": 0.13,
+    "Empire": 0.48,
+    "Pointe a la Hache": 0.92,
+    "Caernarvon": 1.51,
+    "New Orleans": 1.96,
+    "Bonnet Carre": 2.41,
+    "Reserve": 2.55,
+    "Donaldsonville": 2.57,
+    "Baton Rouge": 1.48,
+    "Red River Landing": 0.69
+   },
+   "most_lowered_ft": 2.99,
+   "most_lowered_mile": 155.4,
+   "mean_lowered_ft": 2.0,
+   "miles_under_2ft": 11.9,
+   "miles_over": 1.4,
+   "miles_lowered_1ft": 179.0
+  },
+  {
+   "mile": 162.5,
+   "taken_cfs": 0.0,
+   "lowered_ft": {
+    "Venice": 0.13,
+    "Empire": 0.48,
+    "Pointe a la Hache": 0.92,
+    "Caernarvon": 1.51,
+    "New Orleans": 1.96,
+    "Bonnet Carre": 2.41,
+    "Reserve": 2.55,
+    "Donaldsonville": 2.83,
+    "Baton Rouge": 1.63,
+    "Red River Landing": 0.75
+   },
+   "most_lowered_ft": 3.09,
+   "most_lowered_mile": 162.6,
+   "mean_lowered_ft": 2.07,
+   "miles_under_2ft": 11.1,
+   "miles_over": 1.0,
+   "miles_lowered_1ft": 179.0
+  },
+  {
+   "mile": 170.0,
+   "taken_cfs": 0.0,
+   "lowered_ft": {
+    "Venice": 0.13,
+    "Empire": 0.48,
+    "Pointe a la Hache": 0.92,
+    "Caernarvon": 1.51,
+    "New Orleans": 1.96,
+    "Bonnet Carre": 2.41,
+    "Reserve": 2.55,
+    "Donaldsonville": 3.09,
+    "Baton Rouge": 1.77,
+    "Red River Landing": 0.81
+   },
+   "most_lowered_ft": 3.17,
+   "most_lowered_mile": 170.1,
+   "mean_lowered_ft": 2.13,
+   "miles_under_2ft": 10.4,
+   "miles_over": 1.0,
+   "miles_lowered_1ft": 179.0
+  },
+  {
+   "mile": 177.5,
+   "taken_cfs": 0.0,
+   "lowered_ft": {
+    "Venice": 0.13,
+    "Empire": 0.48,
+    "Pointe a la Hache": 0.92,
+    "Caernarvon": 1.51,
+    "New Orleans": 1.96,
+    "Bonnet Carre": 2.41,
+    "Reserve": 2.55,
+    "Donaldsonville": 3.05,
+    "Baton Rouge": 1.93,
+    "Red River Landing": 0.88
+   },
+   "most_lowered_ft": 3.25,
+   "most_lowered_mile": 179.1,
+   "mean_lowered_ft": 2.18,
+   "miles_under_2ft": 8.2,
+   "miles_over": 1.0,
+   "miles_lowered_1ft": 179.0
+  },
+  {
+   "mile": 185.0,
+   "taken_cfs": 0.0,
+   "lowered_ft": {
+    "Venice": 0.13,
+    "Empire": 0.48,
+    "Pointe a la Hache": 0.92,
+    "Caernarvon": 1.51,
+    "New Orleans": 1.96,
+    "Bonnet Carre": 2.41,
+    "Reserve": 2.55,
+    "Donaldsonville": 3.05,
+    "Baton Rouge": 2.08,
+    "Red River Landing": 0.95
+   },
+   "most_lowered_ft": 3.33,
+   "most_lowered_mile": 185.1,
+   "mean_lowered_ft": 2.23,
+   "miles_under_2ft": 7.0,
+   "miles_over": 1.0,
+   "miles_lowered_1ft": 179.0
+  },
+  {
+   "mile": 192.5,
+   "taken_cfs": 0.0,
+   "lowered_ft": {
+    "Venice": 0.13,
+    "Empire": 0.48,
+    "Pointe a la Hache": 0.92,
+    "Caernarvon": 1.51,
+    "New Orleans": 1.96,
+    "Bonnet Carre": 2.41,
+    "Reserve": 2.55,
+    "Donaldsonville": 3.05,
+    "Baton Rouge": 2.28,
+    "Red River Landing": 1.04
+   },
+   "most_lowered_ft": 3.34,
+   "most_lowered_mile": 193.0,
+   "mean_lowered_ft": 2.28,
+   "miles_under_2ft": 5.6,
+   "miles_over": 1.0,
+   "miles_lowered_1ft": 179.0
+  },
+  {
+   "mile": 200.0,
+   "taken_cfs": 0.0,
+   "lowered_ft": {
+    "Venice": 0.13,
+    "Empire": 0.48,
+    "Pointe a la Hache": 0.92,
+    "Caernarvon": 1.51,
+    "New Orleans": 1.96,
+    "Bonnet Carre": 2.41,
+    "Reserve": 2.55,
+    "Donaldsonville": 3.05,
+    "Baton Rouge": 2.48,
+    "Red River Landing": 1.13
+   },
+   "most_lowered_ft": 3.4,
+   "most_lowered_mile": 200.2,
+   "mean_lowered_ft": 2.31,
+   "miles_under_2ft": 5.0,
+   "miles_over": 1.0,
+   "miles_lowered_1ft": 179.0
+  },
+  {
+   "mile": 207.5,
+   "taken_cfs": 0.0,
+   "lowered_ft": {
+    "Venice": 0.13,
+    "Empire": 0.48,
+    "Pointe a la Hache": 0.92,
+    "Caernarvon": 1.51,
+    "New Orleans": 1.96,
+    "Bonnet Carre": 2.41,
+    "Reserve": 2.55,
+    "Donaldsonville": 3.05,
+    "Baton Rouge": 2.67,
+    "Red River Landing": 1.21
+   },
+   "most_lowered_ft": 3.39,
+   "most_lowered_mile": 207.6,
+   "mean_lowered_ft": 2.33,
+   "miles_under_2ft": 4.0,
+   "miles_over": 0.0,
+   "miles_lowered_1ft": 179.0
+  },
+  {
+   "mile": 215.0,
+   "taken_cfs": 0.0,
+   "lowered_ft": {
+    "Venice": 0.13,
+    "Empire": 0.48,
+    "Pointe a la Hache": 0.92,
+    "Caernarvon": 1.51,
+    "New Orleans": 1.96,
+    "Bonnet Carre": 2.41,
+    "Reserve": 2.55,
+    "Donaldsonville": 3.05,
+    "Baton Rouge": 2.96,
+    "Red River Landing": 1.33
+   },
+   "most_lowered_ft": 3.46,
+   "most_lowered_mile": 215.2,
+   "mean_lowered_ft": 2.35,
+   "miles_under_2ft": 1.9,
+   "miles_over": 0.0,
+   "miles_lowered_1ft": 179.0
+  },
+  {
+   "mile": 222.5,
+   "taken_cfs": 0.0,
+   "lowered_ft": {
+    "Venice": 0.13,
+    "Empire": 0.48,
+    "Pointe a la Hache": 0.92,
+    "Caernarvon": 1.51,
+    "New Orleans": 1.96,
+    "Bonnet Carre": 2.41,
+    "Reserve": 2.55,
+    "Donaldsonville": 3.05,
+    "Baton Rouge": 3.28,
+    "Red River Landing": 1.47
+   },
+   "most_lowered_ft": 3.48,
+   "most_lowered_mile": 222.6,
+   "mean_lowered_ft": 2.36,
+   "miles_under_2ft": 2.7,
+   "miles_over": 0.0,
+   "miles_lowered_1ft": 179.0
+  }
+ ],
+ "how_many": [
+  {
+   "total_m": 500.0,
+   "count": 1,
+   "gap_miles": 10.0,
+   "taken_cfs": 155316.0836050609,
+   "lowered_ft": {
+    "Venice": 0.08,
+    "Empire": 0.3,
+    "Pointe a la Hache": 0.58,
+    "Caernarvon": 0.95,
+    "New Orleans": 1.23,
+    "Bonnet Carre": 1.17,
+    "Reserve": 1.07,
+    "Donaldsonville": 0.81,
+    "Baton Rouge": 0.48,
+    "Red River Landing": 0.23
+   },
+   "most_lowered_ft": 1.44,
+   "most_lowered_mile": 105.2,
+   "mean_lowered_ft": 0.88,
+   "miles_under_2ft": 40.4,
+   "miles_over": 6.2,
+   "miles_lowered_1ft": 61.1
+  },
+  {
+   "total_m": 500.0,
+   "count": 2,
+   "gap_miles": 10.0,
+   "taken_cfs": 187512.51430310964,
+   "lowered_ft": {
+    "Venice": 0.1,
+    "Empire": 0.36,
+    "Pointe a la Hache": 0.7,
+    "Caernarvon": 1.14,
+    "New Orleans": 1.52,
+    "Bonnet Carre": 1.41,
+    "Reserve": 1.29,
+    "Donaldsonville": 0.98,
+    "Baton Rouge": 0.58,
+    "Red River Landing": 0.27
+   },
+   "most_lowered_ft": 1.68,
+   "most_lowered_mile": 110.1,
+   "mean_lowered_ft": 1.06,
+   "miles_under_2ft": 37.3,
+   "miles_over": 5.6,
+   "miles_lowered_1ft": 102.2
+  },
+  {
+   "total_m": 500.0,
+   "count": 4,
+   "gap_miles": 10.0,
+   "taken_cfs": 201820.25314456,
+   "lowered_ft": {
+    "Venice": 0.11,
+    "Empire": 0.39,
+    "Pointe a la Hache": 0.75,
+    "Caernarvon": 1.22,
+    "New Orleans": 1.58,
+    "Bonnet Carre": 1.56,
+    "Reserve": 1.42,
+    "Donaldsonville": 1.08,
+    "Baton Rouge": 0.64,
+    "Red River Landing": 0.3
+   },
+   "most_lowered_ft": 1.7,
+   "most_lowered_mile": 120.1,
+   "mean_lowered_ft": 1.15,
+   "miles_under_2ft": 34.9,
+   "miles_over": 5.3,
+   "miles_lowered_1ft": 119.3
+  },
+  {
+   "total_m": 500.0,
+   "count": 8,
+   "gap_miles": 10.0,
+   "taken_cfs": 209604.84992829018,
+   "lowered_ft": {
+    "Venice": 0.11,
+    "Empire": 0.4,
+    "Pointe a la Hache": 0.78,
+    "Caernarvon": 1.28,
+    "New Orleans": 1.54,
+    "Bonnet Carre": 1.6,
+    "Reserve": 1.55,
+    "Donaldsonville": 1.2,
+    "Baton Rouge": 0.71,
+    "Red River Landing": 0.33
+   },
+   "most_lowered_ft": 1.64,
+   "most_lowered_mile": 130.9,
+   "mean_lowered_ft": 1.22,
+   "miles_under_2ft": 31.4,
+   "miles_over": 5.1,
+   "miles_lowered_1ft": 132.7
+  },
+  {
+   "total_m": 1000.0,
+   "count": 1,
+   "gap_miles": 10.0,
+   "taken_cfs": 217789.68747959143,
+   "lowered_ft": {
+    "Venice": 0.12,
+    "Empire": 0.42,
+    "Pointe a la Hache": 0.81,
+    "Caernarvon": 1.32,
+    "New Orleans": 1.71,
+    "Bonnet Carre": 1.63,
+    "Reserve": 1.48,
+    "Donaldsonville": 1.13,
+    "Baton Rouge": 0.66,
+    "Red River Landing": 0.31
+   },
+   "most_lowered_ft": 2.0,
+   "most_lowered_mile": 105.2,
+   "mean_lowered_ft": 1.23,
+   "miles_under_2ft": 33.9,
+   "miles_over": 5.2,
+   "miles_lowered_1ft": 127.8
+  },
+  {
+   "total_m": 1000.0,
+   "count": 2,
+   "gap_miles": 10.0,
+   "taken_cfs": 276211.36649522546,
+   "lowered_ft": {
+    "Venice": 0.15,
+    "Empire": 0.53,
+    "Pointe a la Hache": 1.01,
+    "Caernarvon": 1.66,
+    "New Orleans": 2.21,
+    "Bonnet Carre": 2.07,
+    "Reserve": 1.88,
+    "Donaldsonville": 1.42,
+    "Baton Rouge": 0.83,
+    "Red River Landing": 0.39
+   },
+   "most_lowered_ft": 2.47,
+   "most_lowered_mile": 110.1,
+   "mean_lowered_ft": 1.55,
+   "miles_under_2ft": 27.2,
+   "miles_over": 4.6,
+   "miles_lowered_1ft": 166.8
+  },
+  {
+   "total_m": 1000.0,
+   "count": 4,
+   "gap_miles": 10.0,
+   "taken_cfs": 346234.9233352754,
+   "lowered_ft": {
+    "Venice": 0.19,
+    "Empire": 0.65,
+    "Pointe a la Hache": 1.25,
+    "Caernarvon": 2.06,
+    "New Orleans": 2.66,
+    "Bonnet Carre": 2.64,
+    "Reserve": 2.4,
+    "Donaldsonville": 1.81,
+    "Baton Rouge": 1.06,
+    "Red River Landing": 0.49
+   },
+   "most_lowered_ft": 2.88,
+   "most_lowered_mile": 120.1,
+   "mean_lowered_ft": 1.94,
+   "miles_under_2ft": 18.8,
+   "miles_over": 2.9,
+   "miles_lowered_1ft": 187.2
+  },
+  {
+   "total_m": 1000.0,
+   "count": 8,
+   "gap_miles": 10.0,
+   "taken_cfs": 366081.1473223356,
+   "lowered_ft": {
+    "Venice": 0.2,
+    "Empire": 0.69,
+    "Pointe a la Hache": 1.32,
+    "Caernarvon": 2.19,
+    "New Orleans": 2.64,
+    "Bonnet Carre": 2.76,
+    "Reserve": 2.67,
+    "Donaldsonville": 2.06,
+    "Baton Rouge": 1.2,
+    "Red River Landing": 0.56
+   },
+   "most_lowered_ft": 2.83,
+   "most_lowered_mile": 130.9,
+   "mean_lowered_ft": 2.09,
+   "miles_under_2ft": 13.3,
+   "miles_over": 2.1,
+   "miles_lowered_1ft": 187.2
+  },
+  {
+   "total_m": 2000.0,
+   "count": 1,
+   "gap_miles": 10.0,
+   "taken_cfs": 296433.446258251,
+   "lowered_ft": {
+    "Venice": 0.16,
+    "Empire": 0.56,
+    "Pointe a la Hache": 1.08,
+    "Caernarvon": 1.78,
+    "New Orleans": 2.31,
+    "Bonnet Carre": 2.19,
+    "Reserve": 1.99,
+    "Donaldsonville": 1.51,
+    "Baton Rouge": 0.88,
+    "Red River Landing": 0.41
+   },
+   "most_lowered_ft": 2.7,
+   "most_lowered_mile": 105.2,
+   "mean_lowered_ft": 1.65,
+   "miles_under_2ft": 25.5,
+   "miles_over": 4.2,
+   "miles_lowered_1ft": 175.1
+  },
+  {
+   "total_m": 2000.0,
+   "count": 2,
+   "gap_miles": 10.0,
+   "taken_cfs": 368305.3037023681,
+   "lowered_ft": {
+    "Venice": 0.2,
+    "Empire": 0.69,
+    "Pointe a la Hache": 1.33,
+    "Caernarvon": 2.19,
+    "New Orleans": 2.92,
+    "Bonnet Carre": 2.72,
+    "Reserve": 2.48,
+    "Donaldsonville": 1.87,
+    "Baton Rouge": 1.09,
+    "Red River Landing": 0.51
+   },
+   "most_lowered_ft": 3.27,
+   "most_lowered_mile": 110.1,
+   "mean_lowered_ft": 2.04,
+   "miles_under_2ft": 18.0,
+   "miles_over": 2.6,
+   "miles_lowered_1ft": 187.2
+  },
+  {
+   "total_m": 2000.0,
+   "count": 4,
+   "gap_miles": 10.0,
+   "taken_cfs": 475484.63682386733,
+   "lowered_ft": {
+    "Venice": 0.26,
+    "Empire": 0.88,
+    "Pointe a la Hache": 1.69,
+    "Caernarvon": 2.8,
+    "New Orleans": 3.61,
+    "Bonnet Carre": 3.62,
+    "Reserve": 3.29,
+    "Donaldsonville": 2.46,
+    "Baton Rouge": 1.43,
+    "Red River Landing": 0.66
+   },
+   "most_lowered_ft": 3.96,
+   "most_lowered_mile": 120.1,
+   "mean_lowered_ft": 2.63,
+   "miles_under_2ft": 12.1,
+   "miles_over": 1.4,
+   "miles_lowered_1ft": 187.2
+  },
+  {
+   "total_m": 2000.0,
+   "count": 8,
+   "gap_miles": 10.0,
+   "taken_cfs": 577857.6327526078,
+   "lowered_ft": {
+    "Venice": 0.32,
+    "Empire": 1.06,
+    "Pointe a la Hache": 2.02,
+    "Caernarvon": 3.39,
+    "New Orleans": 4.09,
+    "Bonnet Carre": 4.32,
+    "Reserve": 4.18,
+    "Donaldsonville": 3.2,
+    "Baton Rouge": 1.84,
+    "Red River Landing": 0.84
+   },
+   "most_lowered_ft": 4.44,
+   "most_lowered_mile": 130.9,
+   "mean_lowered_ft": 3.24,
+   "miles_under_2ft": 9.4,
+   "miles_over": 1.0,
+   "miles_lowered_1ft": 187.2
+  },
+  {
+   "total_m": 2000.0,
+   "count": 4,
+   "gap_miles": 0.5,
+   "taken_cfs": 315550.6465605417,
+   "lowered_ft": {
+    "Venice": 0.17,
+    "Empire": 0.6,
+    "Pointe a la Hache": 1.15,
+    "Caernarvon": 1.89,
+    "New Orleans": 2.46,
+    "Bonnet Carre": 2.31,
+    "Reserve": 2.1,
+    "Donaldsonville": 1.59,
+    "Baton Rouge": 0.93,
+    "Red River Landing": 0.43
+   },
+   "most_lowered_ft": 2.84,
+   "most_lowered_mile": 106.3,
+   "mean_lowered_ft": 1.74,
+   "miles_under_2ft": 23.0,
+   "miles_over": 4.0,
+   "miles_lowered_1ft": 178.8
+  },
+  {
+   "total_m": 2000.0,
+   "count": 4,
+   "gap_miles": 1.0,
+   "taken_cfs": 335128.7368745498,
+   "lowered_ft": {
+    "Venice": 0.18,
+    "Empire": 0.63,
+    "Pointe a la Hache": 1.22,
+    "Caernarvon": 2.0,
+    "New Orleans": 2.61,
+    "Bonnet Carre": 2.44,
+    "Reserve": 2.22,
+    "Donaldsonville": 1.68,
+    "Baton Rouge": 0.98,
+    "Red River Landing": 0.46
+   },
+   "most_lowered_ft": 2.99,
+   "most_lowered_mile": 106.6,
+   "mean_lowered_ft": 1.84,
+   "miles_under_2ft": 21.0,
+   "miles_over": 3.4,
+   "miles_lowered_1ft": 184.2
+  },
+  {
+   "total_m": 2000.0,
+   "count": 4,
+   "gap_miles": 2.0,
+   "taken_cfs": 369982.0495006862,
+   "lowered_ft": {
+    "Venice": 0.2,
+    "Empire": 0.69,
+    "Pointe a la Hache": 1.33,
+    "Caernarvon": 2.2,
+    "New Orleans": 2.93,
+    "Bonnet Carre": 2.68,
+    "Reserve": 2.44,
+    "Donaldsonville": 1.84,
+    "Baton Rouge": 1.07,
+    "Red River Landing": 0.5
+   },
+   "most_lowered_ft": 3.24,
+   "most_lowered_mile": 108.2,
+   "mean_lowered_ft": 2.02,
+   "miles_under_2ft": 18.4,
+   "miles_over": 2.9,
+   "miles_lowered_1ft": 187.2
+  },
+  {
+   "total_m": 2000.0,
+   "count": 4,
+   "gap_miles": 5.0,
+   "taken_cfs": 442746.29328129656,
+   "lowered_ft": {
+    "Venice": 0.24,
+    "Empire": 0.82,
+    "Pointe a la Hache": 1.58,
+    "Caernarvon": 2.62,
+    "New Orleans": 3.49,
+    "Bonnet Carre": 3.3,
+    "Reserve": 3.0,
+    "Donaldsonville": 2.25,
+    "Baton Rouge": 1.31,
+    "Red River Landing": 0.61
+   },
+   "most_lowered_ft": 3.89,
+   "most_lowered_mile": 112.6,
+   "mean_lowered_ft": 2.44,
+   "miles_under_2ft": 12.4,
+   "miles_over": 1.6,
+   "miles_lowered_1ft": 187.2
+  },
+  {
+   "total_m": 2000.0,
+   "count": 4,
+   "gap_miles": 10.0,
+   "taken_cfs": 475484.63682386733,
+   "lowered_ft": {
+    "Venice": 0.26,
+    "Empire": 0.88,
+    "Pointe a la Hache": 1.69,
+    "Caernarvon": 2.8,
+    "New Orleans": 3.61,
+    "Bonnet Carre": 3.62,
+    "Reserve": 3.29,
+    "Donaldsonville": 2.46,
+    "Baton Rouge": 1.43,
+    "Red River Landing": 0.66
+   },
+   "most_lowered_ft": 3.96,
+   "most_lowered_mile": 120.1,
+   "mean_lowered_ft": 2.63,
+   "miles_under_2ft": 12.1,
+   "miles_over": 1.4,
+   "miles_lowered_1ft": 187.2
+  },
+  {
+   "total_m": 2000.0,
+   "count": 4,
+   "gap_miles": 20.0,
+   "taken_cfs": 520904.0012608465,
+   "lowered_ft": {
+    "Venice": 0.29,
+    "Empire": 0.96,
+    "Pointe a la Hache": 1.83,
+    "Caernarvon": 3.06,
+    "New Orleans": 3.74,
+    "Bonnet Carre": 3.93,
+    "Reserve": 3.9,
+    "Donaldsonville": 2.91,
+    "Baton Rouge": 1.68,
+    "Red River Landing": 0.77
+   },
+   "most_lowered_ft": 4.15,
+   "most_lowered_mile": 115.1,
+   "mean_lowered_ft": 2.95,
+   "miles_under_2ft": 10.9,
+   "miles_over": 1.0,
+   "miles_lowered_1ft": 187.2
+  }
+ ],
+ "layouts": [
+  {
+   "name": "One, downstream",
+   "crevasses": [
+    [
+     60.0,
+     2000.0
+    ]
+   ],
+   "taken_cfs": 220441.95655594807,
+   "lowered_ft": {
+    "Venice": 0.12,
+    "Empire": 0.42,
+    "Pointe a la Hache": 0.82,
+    "Caernarvon": 1.05,
+    "New Orleans": 0.89,
+    "Bonnet Carre": 0.72,
+    "Reserve": 0.66,
+    "Donaldsonville": 0.5,
+    "Baton Rouge": 0.3,
+    "Red River Landing": 0.14
+   },
+   "most_lowered_ft": 1.27,
+   "most_lowered_mile": 60.3,
+   "mean_lowered_ft": 0.7,
+   "miles_under_2ft": 46.4,
+   "miles_over": 7.6,
+   "miles_lowered_1ft": 29.5
+  },
+  {
+   "name": "One, middle",
+   "crevasses": [
+    [
+     105.0,
+     2000.0
+    ]
+   ],
+   "taken_cfs": 296433.4453575724,
+   "lowered_ft": {
+    "Venice": 0.16,
+    "Empire": 0.56,
+    "Pointe a la Hache": 1.08,
+    "Caernarvon": 1.78,
+    "New Orleans": 2.31,
+    "Bonnet Carre": 2.19,
+    "Reserve": 1.99,
+    "Donaldsonville": 1.51,
+    "Baton Rouge": 0.88,
+    "Red River Landing": 0.41
+   },
+   "most_lowered_ft": 2.7,
+   "most_lowered_mile": 105.2,
+   "mean_lowered_ft": 1.65,
+   "miles_under_2ft": 25.5,
+   "miles_over": 4.2,
+   "miles_lowered_1ft": 175.1
+  },
+  {
+   "name": "One, upstream",
+   "crevasses": [
+    [
+     200.0,
+     2000.0
+    ]
+   ],
+   "taken_cfs": 565635.2817040401,
+   "lowered_ft": {
+    "Venice": 0.31,
+    "Empire": 1.04,
+    "Pointe a la Hache": 1.98,
+    "Caernarvon": 3.31,
+    "New Orleans": 4.31,
+    "Bonnet Carre": 5.34,
+    "Reserve": 5.67,
+    "Donaldsonville": 6.78,
+    "Baton Rouge": 5.33,
+    "Red River Landing": 2.31
+   },
+   "most_lowered_ft": 7.6,
+   "most_lowered_mile": 200.2,
+   "mean_lowered_ft": 5.1,
+   "miles_under_2ft": 0.0,
+   "miles_over": 0.0,
+   "miles_lowered_1ft": 187.2
+  },
+  {
+   "name": "Eight, downstream",
+   "crevasses": [
+    [
+     47.5,
+     250.0
+    ],
+    [
+     52.5,
+     250.0
+    ],
+    [
+     57.5,
+     250.0
+    ],
+    [
+     62.5,
+     250.0
+    ],
+    [
+     67.5,
+     250.0
+    ],
+    [
+     72.5,
+     250.0
+    ],
+    [
+     77.5,
+     250.0
+    ],
+    [
+     82.5,
+     250.0
+    ]
+   ],
+   "taken_cfs": 428082.4348601718,
+   "lowered_ft": {
+    "Venice": 0.23,
+    "Empire": 0.8,
+    "Pointe a la Hache": 1.55,
+    "Caernarvon": 2.29,
+    "New Orleans": 2.04,
+    "Bonnet Carre": 1.63,
+    "Reserve": 1.49,
+    "Donaldsonville": 1.13,
+    "Baton Rouge": 0.66,
+    "Red River Landing": 0.31
+   },
+   "most_lowered_ft": 2.38,
+   "most_lowered_mile": 82.6,
+   "mean_lowered_ft": 1.5,
+   "miles_under_2ft": 33.6,
+   "miles_over": 5.2,
+   "miles_lowered_1ft": 144.2
+  },
+  {
+   "name": "Eight, middle",
+   "crevasses": [
+    [
+     87.5,
+     250.0
+    ],
+    [
+     92.5,
+     250.0
+    ],
+    [
+     97.5,
+     250.0
+    ],
+    [
+     102.5,
+     250.0
+    ],
+    [
+     107.5,
+     250.0
+    ],
+    [
+     112.5,
+     250.0
+    ],
+    [
+     117.5,
+     250.0
+    ],
+    [
+     122.5,
+     250.0
+    ]
+   ],
+   "taken_cfs": 548905.7795805397,
+   "lowered_ft": {
+    "Venice": 0.3,
+    "Empire": 1.01,
+    "Pointe a la Hache": 1.92,
+    "Caernarvon": 3.21,
+    "New Orleans": 4.13,
+    "Bonnet Carre": 4.17,
+    "Reserve": 3.78,
+    "Donaldsonville": 2.83,
+    "Baton Rouge": 1.63,
+    "Red River Landing": 0.75
+   },
+   "most_lowered_ft": 4.47,
+   "most_lowered_mile": 123.9,
+   "mean_lowered_ft": 3.02,
+   "miles_under_2ft": 11.1,
+   "miles_over": 1.0,
+   "miles_lowered_1ft": 187.2
+  },
+  {
+   "name": "Eight, upstream",
+   "crevasses": [
+    [
+     182.5,
+     250.0
+    ],
+    [
+     187.5,
+     250.0
+    ],
+    [
+     192.5,
+     250.0
+    ],
+    [
+     197.5,
+     250.0
+    ],
+    [
+     202.5,
+     250.0
+    ],
+    [
+     207.5,
+     250.0
+    ],
+    [
+     212.5,
+     250.0
+    ],
+    [
+     217.5,
+     250.0
+    ]
+   ],
+   "taken_cfs": 739426.1884548067,
+   "lowered_ft": {
+    "Venice": 0.43,
+    "Empire": 1.33,
+    "Pointe a la Hache": 2.53,
+    "Caernarvon": 4.28,
+    "New Orleans": 5.59,
+    "Bonnet Carre": 6.93,
+    "Reserve": 7.36,
+    "Donaldsonville": 8.83,
+    "Baton Rouge": 7.12,
+    "Red River Landing": 2.99
+   },
+   "most_lowered_ft": 9.17,
+   "most_lowered_mile": 187.9,
+   "mean_lowered_ft": 6.61,
+   "miles_under_2ft": 0.0,
+   "miles_over": 0.0,
+   "miles_lowered_1ft": 187.2
+  },
+  {
+   "name": "Eight, whole river",
+   "crevasses": [
+    [
+     54.0,
+     250.0
+    ],
+    [
+     78.0,
+     250.0
+    ],
+    [
+     102.0,
+     250.0
+    ],
+    [
+     126.0,
+     250.0
+    ],
+    [
+     150.0,
+     250.0
+    ],
+    [
+     174.0,
+     250.0
+    ],
+    [
+     198.0,
+     250.0
+    ],
+    [
+     222.0,
+     250.0
+    ]
+   ],
+   "taken_cfs": 686851.7321982478,
+   "lowered_ft": {
+    "Venice": 0.39,
+    "Empire": 1.24,
+    "Pointe a la Hache": 2.36,
+    "Caernarvon": 3.95,
+    "New Orleans": 5.0,
+    "Bonnet Carre": 5.98,
+    "Reserve": 6.14,
+    "Donaldsonville": 6.57,
+    "Baton Rouge": 5.03,
+    "Red River Landing": 2.19
+   },
+   "most_lowered_ft": 6.65,
+   "most_lowered_mile": 174.1,
+   "mean_lowered_ft": 5.22,
+   "miles_under_2ft": 0.0,
+   "miles_over": 0.0,
+   "miles_lowered_1ft": 187.2
+  }
+ ],
+ "nothing_open": {
+  "taken_cfs": 0.0,
+  "lowered_ft": {
+   "Venice": 0.0,
+   "Empire": 0.0,
+   "Pointe a la Hache": 0.0,
+   "Caernarvon": 0.0,
+   "New Orleans": 0.0,
+   "Bonnet Carre": 0.0,
+   "Reserve": 0.0,
+   "Donaldsonville": 0.0,
+   "Baton Rouge": 0.0,
+   "Red River Landing": 0.0
+  },
+  "most_lowered_ft": 0.0,
+  "most_lowered_mile": 0.0,
+  "mean_lowered_ft": 0.0,
+  "miles_under_2ft": 61.6,
+  "miles_over": 10.8,
+  "miles_lowered_1ft": 0.0
+ },
+ "layouts_fixed_riverbed": [
+  {
+   "name": "One, downstream",
+   "taken_cfs": 196623.52575089154,
+   "lowered_ft": {
+    "Venice": 0.26,
+    "Empire": 0.65,
+    "Pointe a la Hache": 1.16,
+    "Caernarvon": 1.39,
+    "New Orleans": 1.19,
+    "Bonnet Carre": 0.96,
+    "Reserve": 0.88,
+    "Donaldsonville": 0.67,
+    "Baton Rouge": 0.39,
+    "Red River Landing": 0.18
+   },
+   "most_lowered_ft": 1.69,
+   "most_lowered_mile": 60.3,
+   "mean_lowered_ft": 0.93,
+   "miles_under_2ft": 43.0,
+   "miles_over": 6.7,
+   "miles_lowered_1ft": 79.9
+  },
+  {
+   "name": "One, middle",
+   "taken_cfs": 244630.80187501723,
+   "lowered_ft": {
+    "Venice": 0.32,
+    "Empire": 0.81,
+    "Pointe a la Hache": 1.44,
+    "Caernarvon": 2.48,
+    "New Orleans": 3.17,
+    "Bonnet Carre": 2.84,
+    "Reserve": 2.59,
+    "Donaldsonville": 1.95,
+    "Baton Rouge": 1.13,
+    "Red River Landing": 0.53
+   },
+   "most_lowered_ft": 3.52,
+   "most_lowered_mile": 105.2,
+   "mean_lowered_ft": 2.18,
+   "miles_under_2ft": 15.5,
+   "miles_over": 2.4,
+   "miles_lowered_1ft": 187.2
+  },
+  {
+   "name": "One, upstream",
+   "taken_cfs": 426361.3937222913,
+   "lowered_ft": {
+    "Venice": 0.56,
+    "Empire": 1.37,
+    "Pointe a la Hache": 2.45,
+    "Caernarvon": 4.29,
+    "New Orleans": 5.52,
+    "Bonnet Carre": 6.76,
+    "Reserve": 7.19,
+    "Donaldsonville": 8.47,
+    "Baton Rouge": 6.46,
+    "Red River Landing": 2.74
+   },
+   "most_lowered_ft": 9.38,
+   "most_lowered_mile": 200.2,
+   "mean_lowered_ft": 6.43,
+   "miles_under_2ft": 0.0,
+   "miles_over": 0.0,
+   "miles_lowered_1ft": 187.2
+  },
+  {
+   "name": "Eight, downstream",
+   "taken_cfs": 355440.1462971904,
+   "lowered_ft": {
+    "Venice": 0.47,
+    "Empire": 1.16,
+    "Pointe a la Hache": 2.08,
+    "Caernarvon": 3.04,
+    "New Orleans": 2.67,
+    "Bonnet Carre": 2.14,
+    "Reserve": 1.95,
+    "Donaldsonville": 1.47,
+    "Baton Rouge": 0.86,
+    "Red River Landing": 0.4
+   },
+   "most_lowered_ft": 3.12,
+   "most_lowered_mile": 82.6,
+   "mean_lowered_ft": 1.97,
+   "miles_under_2ft": 26.1,
+   "miles_over": 4.3,
+   "miles_lowered_1ft": 172.1
+  },
+  {
+   "name": "Eight, middle",
+   "taken_cfs": 422890.21152973635,
+   "lowered_ft": {
+    "Venice": 0.55,
+    "Empire": 1.36,
+    "Pointe a la Hache": 2.43,
+    "Caernarvon": 4.26,
+    "New Orleans": 5.34,
+    "Bonnet Carre": 5.26,
+    "Reserve": 4.75,
+    "Donaldsonville": 3.53,
+    "Baton Rouge": 2.01,
+    "Red River Landing": 0.92
+   },
+   "most_lowered_ft": 5.66,
+   "most_lowered_mile": 112.6,
+   "mean_lowered_ft": 3.84,
+   "miles_under_2ft": 7.5,
+   "miles_over": 1.0,
+   "miles_lowered_1ft": 187.2
+  },
+  {
+   "name": "Eight, upstream",
+   "taken_cfs": 529867.687584881,
+   "lowered_ft": {
+    "Venice": 0.69,
+    "Empire": 1.68,
+    "Pointe a la Hache": 3.0,
+    "Caernarvon": 5.31,
+    "New Orleans": 6.85,
+    "Bonnet Carre": 8.43,
+    "Reserve": 8.98,
+    "Donaldsonville": 10.63,
+    "Baton Rouge": 8.46,
+    "Red River Landing": 3.47
+   },
+   "most_lowered_ft": 11.05,
+   "most_lowered_mile": 187.9,
+   "mean_lowered_ft": 8.04,
+   "miles_under_2ft": 0.0,
+   "miles_over": 0.0,
+   "miles_lowered_1ft": 187.2
+  },
+  {
+   "name": "Eight, whole river",
+   "taken_cfs": 526124.4709852742,
+   "lowered_ft": {
+    "Venice": 0.68,
+    "Empire": 1.67,
+    "Pointe a la Hache": 2.98,
+    "Caernarvon": 5.21,
+    "New Orleans": 6.52,
+    "Bonnet Carre": 7.77,
+    "Reserve": 8.03,
+    "Donaldsonville": 8.52,
+    "Baton Rouge": 6.44,
+    "Red River Landing": 2.74
+   },
+   "most_lowered_ft": 8.57,
+   "most_lowered_mile": 174.1,
+   "mean_lowered_ft": 6.8,
+   "miles_under_2ft": 0.0,
+   "miles_over": 0.0,
+   "miles_lowered_1ft": 187.2
+  }
+ ]
+}

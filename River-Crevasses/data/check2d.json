@@ -1,0 +1,24 @@
+{
+ "gap 0 m": {
+  "flow_up": 29766.529296875,
+  "flow_down": 29766.080078125,
+  "typical_miss_m": 6.982432197598552e-05,
+  "largest_miss_m": 0.00011429191844225528,
+  "where_km_from_gap": -13.8,
+  "steadiness": 4.658651050704066e-06
+ },
+ "gap 1000 m": {
+  "flow_up": 35562.3359375,
+  "flow_down": 24017.595703125,
+  "typical_miss_m": 0.0023140995817515914,
+  "largest_miss_m": 0.013999216380391033,
+  "where_km_from_gap": -0.15,
+  "steadiness": 4.283851012587547e-06
+ },
+ "near the gap": {
+  "lowest_bank_below_mean_m": 0.1073460578918457,
+  "at_500_m_upstream_m": 0.006663322448730469,
+  "at_1000_m_upstream_m": 5.9604644775390625e-05,
+  "far_bank_above_mean_m": 0.033467769622802734
+ }
+}
