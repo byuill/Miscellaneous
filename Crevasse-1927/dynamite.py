@@ -4,8 +4,9 @@ python dynamite.py            runs 60,000 versions of the river, prints the answ
 
 The river is a chain of 1 km slices: flow, depth and friction set the slope of the water (a steady backwater calculation, right for
 crests that last for weeks). Width, depth and friction are not known well, so many versions are drawn and each is weighted by how well it
-matches floods with no break or spillway open (1912, 1916, 1929). The 1937, 1945 and 1927 crests are then predicted, not fitted.
-The size of the breach's effect is last scaled by how far off the 1937 spillway effect was.
+matches floods with no break or spillway open (1912, 1916, 1929). 
+Below an opening the slowed river gets rougher (sand settles, bed dunes grow), so it drops less than a fixed riverbed would. That is `clog`: friction
+there rises as (flow left / flow before) to the power -clog. 0 is a fixed riverbed. It is set by the crests of 1937, 1945 and 1927, when something was open.
 """
 import csv
 import json
@@ -35,7 +36,7 @@ def level(v, flow, out=()):
     flow = np.broadcast_to(flow, v['gulf'].shape); h = np.empty(v['bed'].shape); h[0] = v['gulf']; here = flow - sum(q for _, q in out)
     for i in range(1, len(MILES)):
         here = flow - sum((q if MILES[i] <= m else 0) for m, q in out)          # below mile m the river has lost q
-        w, n = (v['width'][i] + v['width'][i - 1]) / 2, v['n'][i]; bed = (v['bed'][i] + v['bed'][i - 1]) / 2; x = h[i - 1] + DX * 3e-5
+        w, n = (v['width'][i] + v['width'][i - 1]) / 2, v['n'][i] * (here / flow) ** -v.get('clog', 0.); bed = (v['bed'][i] + v['bed'][i - 1]) / 2; x = h[i - 1] + DX * 3e-5
         for _ in range(4):
             d = np.maximum((x + h[i - 1]) / 2 - bed, 2.); u = here / (w * d); x = h[i - 1] + DX * n * n * u * abs(u) / d ** (4 / 3)
         h[i] = x
@@ -88,6 +89,16 @@ def rivers(count=60000, keep=1500):
     v, f = draw(count), floods(); w = weigh(v, f); k = np.random.default_rng(5).choice(count, keep, p=w); return {a: (b[:, k] if b.ndim == 2 else b[k]) for a, b in v.items()}, f, float(1 / (w ** 2).sum())
 
 
+def settle(v, f, use=(1937, 1945, 1927), count=12000, error=.35, seed=8):
+    """Give each river a `clog`, drawn evenly from 0 (fixed riverbed) to 0.85 (about what the 2011 to 2020 spillway openings show) and kept by how well
+    New Orleans comes out when something was open. The 1945 flow on the day of the crest is not known: anything from 200,000 to 318,000 ft3/s."""
+    r = np.random.default_rng(seed); k = r.integers(0, len(v['gulf']), count); w = {a: (b[:, k] if b.ndim == 2 else b[k]) for a, b in v.items() if a != 'clog'}; w['clog'] = r.uniform(0, .85, count); miss = 0.; doubt = r.random(count) < .5; days = np.arange(134, 139)
+    out = {1937: (BONNET_CARRE, 211e3 * CFS * r.normal(1, .05, count)), 1945: (BONNET_CARRE, r.uniform(200e3, 318e3, count) * CFS), 1927: (CAERNARVON, np.where(doubt, breach_flow(days).mean(), breach_flow(days, False).mean()) * r.normal(1, .10, count))}
+    for y in use:
+        flow = solve(w, {m: s for m, s in f[y].items() if m in (BATON_ROUGE, DONALDSONVILLE)}, [out[y]]); miss = miss + ((at(level(w, flow, [out[y]]), NEW_ORLEANS) - f[y][NEW_ORLEANS]) / error) ** 2
+    p = np.exp(-.5 * (miss - miss.min())) if len(use) else np.ones(count); j = r.choice(count, len(v['gulf']), p=p / p.sum()); return {a: (b[:, j] if b.ndim == 2 else b[j]) for a, b in w.items()}
+
+
 def daily(v, scale, r):
     """New Orleans day by day from April 20: seen, and for 400 versions with the breach's effect added back."""
     stage = np.loadtxt(HERE / 'data' / 'stage-1927.csv', delimiter=',', skiprows=1); day = np.arange(110, 200); seen = np.interp(day, stage[:, 0], stage[:, 1]) / FT; n = 400; few = {a: (b[:, :n] if b.ndim == 2 else b[:n]) for a, b in v.items()}; doubt = r.random(n) < .5; size = r.normal(1, .10, n); a, b = breach_flow(day), breach_flow(day, False); lost = np.where(doubt[None], a[:, None], b[:, None]) * size; free = np.tile(seen[:, None], n)
@@ -98,14 +109,17 @@ def daily(v, scale, r):
 
 
 def main():
-    v, f, size = rivers(); n = len(v['gulf']); one = np.ones(n) / n; r = np.random.default_rng(6); out = dict(effective_versions=size)
+    v, f, size = rivers(); before = settle(v, f, (1937, 1945)); loose = settle(v, f, ()); fixed = v; v = settle(v, f); n = len(v['gulf']); one = np.ones(n) / n; r = np.random.default_rng(6); out = dict(effective_versions=size, clog=spread(v['clog'], one), clog_without_1927=spread(before['clog'], one))
     for y, q in ((1937, 211e3), (1945, 318e3), (1945, 200e3)):                          # tests: crests upriver and spillway flow given, New Orleans predicted
         cut = [(BONNET_CARRE, q * CFS)]; flow = solve(v, {m: s for m, s in f[y].items() if m in (BATON_ROUGE, DONALDSONVILLE)}, cut); h, free = level(v, flow, cut), level(v, flow)
         out[f'test_{y}_spillway_{q / 1e3:.0f}k'] = dict(new_orleans_predicted_ft=spread(at(h, NEW_ORLEANS), one), new_orleans_seen_ft=f[y][NEW_ORLEANS], spillway_lowered_ft=spread(at(free, NEW_ORLEANS) - at(h, NEW_ORLEANS), one))
-    scale = 3.5 / out['test_1937_spillway_211k']['spillway_lowered_ft'][1] * r.normal(1, .15, n)          # the Corps puts the 1937 effect at 3.5 ft: scale to it, and allow 15 % either way
+    scale = np.ones(n)
     days = np.arange(134, 139); lost = np.where(r.random(n) < .5, breach_flow(days).mean(), breach_flow(days, False).mean()) * r.normal(1, .10, n); cut = [(CAERNARVON, lost)]; error = r.normal(0, .3, n); flow = solve(v, {m: f[1927][m] + error for m in (BATON_ROUGE, DONALDSONVILLE)}, cut); h, free = level(v, flow, cut), level(v, flow); drop = lambda m: (at(free, m) - at(h, m)) * scale
     slope = (at(level(v, flow * 1.03), NEW_ORLEANS) - at(free, NEW_ORLEANS)) * scale / (flow * .03 / CFS); day, seen, q, every = daily(v, scale, r); few = np.ones(every.shape[1]) / every.shape[1]; middle = np.median(every, 1); top = every[(day >= 130) & (day <= 145)].max(0); places = (('Donaldsonville', DONALDSONVILLE), ('Baton Rouge', BATON_ROUGE)); upriver = {k: spread(f[1927][m] + drop(m), one) for k, m in places}
     out['test_1927'] = dict(new_orleans_predicted_ft=spread(at(h, NEW_ORLEANS), one), new_orleans_seen_ft=20.5)
+    for name, u in (('fixed_riverbed', fixed), ('clog_from_1937_and_1945_only', before)):          # the same questions, other rivers
+        fl = solve(u, {m: f[1927][m] for m in (BATON_ROUGE, DONALDSONVILLE)}, cut); a, b = level(u, fl, cut), level(u, fl); out[name] = dict(new_orleans_1927_predicted_ft=spread(at(a, NEW_ORLEANS), one), lowered_new_orleans_ft=spread(at(b, NEW_ORLEANS) - at(a, NEW_ORLEANS), one))
+    u = dict(fixed, clog=np.full(n, .83)); fl = solve(u, {m: f[1927][m] for m in (BATON_ROUGE, DONALDSONVILLE)}, cut); a, b = level(u, fl, cut), level(u, fl); out['as_in_2011_to_2020'] = dict(new_orleans_1927_predicted_ft=spread(at(a, NEW_ORLEANS), one), lowered_new_orleans_ft=spread(at(b, NEW_ORLEANS) - at(a, NEW_ORLEANS), one))
     out['without_breach'] = dict(new_orleans_highest_ft=spread(top, few), day_of_highest=int(day[np.argmax(middle)]), new_orleans_from_donaldsonville_ft=gauges_only(f, upriver['Donaldsonville'][1]), upriver_crest_ft=upriver, chance_above_1922_record=float(np.mean(top > RECORD)), chance_above_levee_standard=float(np.mean(top > GRADE[NEW_ORLEANS])), chance_donaldsonville_above_standard=float(np.mean(f[1927][DONALDSONVILLE] + drop(DONALDSONVILLE) > GRADE[DONALDSONVILLE])), days_above_1922_record=int((middle > RECORD).sum()))
     out['breach'] = dict(caernarvon_flow_cfs=spread(lost / CFS, one), river_flow_at_baton_rouge_cfs=spread(flow / CFS, one), lowered_new_orleans_ft=spread(drop(NEW_ORLEANS), one), lowered_donaldsonville_ft=spread(drop(DONALDSONVILLE), one), lowered_baton_rouge_ft=spread(drop(BATON_ROUGE), one), ft_per_100000_cfs=spread(slope * 1e5, one))
     np.savetxt(HERE / 'data' / 'dynamite-daily.csv', np.c_[day, seen, q, np.percentile(every, (5, 50, 95), axis=1).T], fmt=['%d', '%.2f', '%.0f', '%.2f', '%.2f', '%.2f'], delimiter=',', header='day_of_1927,new_orleans_seen_ft,breach_m3s,without_low_ft,without_middle_ft,without_high_ft', comments=''); return out

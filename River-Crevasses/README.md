@@ -46,7 +46,7 @@ Friction was tuned on ordinary high water from 2015 to 2022 at 14 gauges (`tune.
 - **This is today's river, not 1927's.** No survey of the 1927 levees was found.
 - 65 cross sections with doubtful shapes (islands, gaps in the grid) were replaced with a neighbor's.
 
-**What this means for "Was the dynamite needed?"** That page scales the breach's effect to the 3.5 ft the Corps reports for the 1937 spillway opening. The modern openings lowered New Orleans by about 1.5 ft for a similar flow. If the 1927 river behaved like today's, the breach did less than that page says, and the city would have crested lower without it. That page has not been redone.
+**What this means for "Was the dynamite needed?"** The modern clogging is too strong for 1927: with it, New Orleans would have stood almost 2 ft above the gauge with the breach open. The floods of 1927, 1937 and 1945 fit a weaker effect. [`../Crevasse-1927/DYNAMITE.md`](../Crevasse-1927/DYNAMITE.md) now uses that. So do not use this model's clogging for old floods.
 
 ## Run it
 

@@ -29,7 +29,7 @@ def clock(t):
 
 def profiles():
     """Water level from the Gulf to Baton Rouge each day, as it was and without the breach, for the version of the river closest to the middle."""
-    v, f, _ = D.rivers(20000, 400); q = np.loadtxt(HERE / 'data' / 'dynamite-daily.csv', delimiter=',', skiprows=1); peak = q[q[:, 0] == PEAK][0]; cut = [(D.CAERNARVON, peak[2])]; flow = D.solve(v, {D.BATON_ROUGE: 47.28, D.DONALDSONVILLE: 36.01}, cut); i = int(np.argmin(abs(D.at(D.level(v, flow, cut), D.NEW_ORLEANS) - 20.5) + abs(D.at(D.level(v, flow), D.NEW_ORLEANS) - peak[4]))); one = {k: (a[:, [i]] if a.ndim == 2 else a[[i]]) for k, a in v.items()}; out = []
+    v, f, _ = D.rivers(20000, 400); v = D.settle(v, f, count=4000); q = np.loadtxt(HERE / 'data' / 'dynamite-daily.csv', delimiter=',', skiprows=1); peak = q[q[:, 0] == PEAK][0]; cut = [(D.CAERNARVON, peak[2])]; flow = D.solve(v, {D.BATON_ROUGE: 47.28, D.DONALDSONVILLE: 36.01}, cut); i = int(np.argmin(abs(D.at(D.level(v, flow, cut), D.NEW_ORLEANS) - 20.5) + abs(D.at(D.level(v, flow), D.NEW_ORLEANS) - peak[4]))); one = {k: (a[:, [i]] if a.ndim == 2 else a[[i]]) for k, a in v.items()}; out = []
     for row in q:
         cut = [(D.CAERNARVON, row[2])]; flow = D.solve(one, {D.NEW_ORLEANS: row[1]}, cut, 5000.); h, free = D.level(one, flow, cut)[:, 0] / D.FT, D.level(one, flow)[:, 0] / D.FT; now = D.at(free[:, None] * D.FT, D.NEW_ORLEANS)[0] - row[1]; out.append((h, h + (free - h) * ((row[4] - row[1]) / now if now > .01 else 0)))
     return q, np.array(out)
@@ -47,7 +47,7 @@ class Film:
         d.text((W - 30, H - 12), 'Gauge and 1912 levels: National Weather Service. Breach flow: Corps, via Khalifa 2024. Levee standard: Corps.', font=font(20), fill=(150, 160, 160), anchor='rs')
         if t > 24:
             a = int(255 * np.clip((t - 24) / .6, 0, 1)); d.rounded_rectangle((330, 330, 1590, 745), 24, fill=(10, 16, 20, a), outline=(255, 255, 255, int(a * .5)), width=2); line = lambda y, s, z, b=False, c=INK: d.text((960, y), s, font=font(z, b), fill=c + (a,), anchor='mm')
-            line(392, 'A very close call.', 58, True); line(478, 'Without the breach: about 23 to 24 ft,', 38); line(530, '2 to 3 ft above anything the city had seen,', 38); line(582, 'and right at the standard height for its levees.', 38); line(672, 'How high and sound the levees really were is not known here.', 30, False, SOFT)
+            line(392, 'A close call.', 58, True); line(478, 'Without the breach: about 23.4 ft (22.5 to 24.3),', 38); line(530, 'about 2 ft above anything the city had seen,', 38); line(582, 'and probably just under the 24 ft standard for its levees.', 38); line(672, 'How high and sound the levees really were is not known here.', 30, False, SOFT)
         return im
 
     def section(self, d, seen, mid, lost):
@@ -105,7 +105,7 @@ def figure():
     a = f.add_subplot(k[1, 1]); tests = (('1927, breach open', o['test_1927']), ('1937, spillway open', o['test_1937_spillway_211k']), ('1945, spillway at 200,000 ft³/s', o['test_1945_spillway_200k']), ('1945, spillway at its maximum', o['test_1945_spillway_318k']))
     for i, (n, t) in enumerate(tests):
         u = t['new_orleans_predicted_ft']; a.plot([u[0], u[2]], [-i, -i], color=b, lw=3, alpha=.5); a.plot(u[1], -i, 'o', ms=10, color=b, mec='white', label='Predicted' if i == 0 else None); a.plot(t['new_orleans_seen_ft'], -i, 'D', ms=8, color='#191919', mec='white', label='Gauge' if i == 0 else None)
-    a.set_yticks([0, -1, -2, -3], [n for n, _ in tests]); a.set(ylim=(-3.6, .8), xlim=(17, 22), xlabel='New Orleans crest (ft)'); a.legend(frameon=False, loc='lower right'); a.set_title('Tests: crests the model was not tuned to', loc='left', weight='bold', fontsize=13)
+    a.set_yticks([0, -1, -2, -3], [n for n, _ in tests]); a.set(ylim=(-3.6, .8), xlim=(17, 22), xlabel='New Orleans crest (ft)'); a.legend(frameon=False, loc='lower right'); a.set_title('Fit to crests with water let out', loc='left', weight='bold', fontsize=13)
     for a in f.axes:
         [a.spines[c].set_visible(False) for c in ('top', 'right')]; a.grid(axis='x' if a is not f.axes[0] else 'y', color='#eeeeee'); a.set_axisbelow(True)
     f.savefig(HERE / 'figures' / 'dynamite.png', bbox_inches='tight')
