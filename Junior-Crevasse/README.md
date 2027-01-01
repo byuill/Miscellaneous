@@ -4,8 +4,6 @@ An illustrative OpenFOAM model of the 1927 levee break at Junior, Louisiana (riv
 
 On April 23, 1927 the steamship *Inspector* lost control and put her bow through the levee. The pilot tried to hold her there as a plug. The current swung her stern around and the hole got bigger.
 
-**Draft, January 1, 2027. The grid check is not finished, and the slides are not rebuilt yet.**
-
 | Vessel | Water still getting through |
 |---|---|
 | None | 100% |
@@ -49,9 +47,19 @@ No record of the width, depth or flow of the real crevasse was found. Treat the 
 
 ## Checks
 
-On a coarser grid (82,000 cells) the shares hold: ship side on 22% afloat (27% here), 15% sunk (16% here). The open-gap flow itself does not: 284 m3/s against 420. So use the percentages, not the flow. A finer grid is still to be run.
+**Grid.** The flow through the open gap depends on the grid, so use the shares and not the flow:
 
-The ship's resting angle in `swung` was not set by hand and looks much like the photo of April 24, 1927.
+| Cells | Open gap, 70 to 80 s | Ship side on, afloat, 40 to 70 s after she arrives | Same, last 30 s afloat | Sunk |
+|---|---|---|---|---|
+| 82,000 | 303 m3/s | 27% | 22% | 15% |
+| 188,000 (used for the films) | 421 m3/s | 33% | 27% | 16% |
+| 446,000 | 493 m3/s | 31% | not run | not run |
+
+The ship follows the same path on all three, to within about half a metre and one degree. The open flow was still rising with a finer grid (504 m3/s at 80 to 90 s), so the true figure for this gap is probably above 500 m3/s.
+
+**Photo.** In `swung` the ship comes to rest 35 degrees past square to the levee (heading -125), which looks much like the photo of April 24, 1927. The camera spot was picked by eye, and the soft banks are a choice. With firm banks she jams at 19 degrees (heading -109).
+
+**Forces.** With the wedged ship at rest, the push of the water and the push of the ground balance, and the force no longer flickers. An earlier version of the coupling wobbled every 2.4 seconds; that was numerical and is fixed.
 
 ## Limits
 

@@ -77,7 +77,7 @@ def centres(folder):
     """Cell centres and the face centres of each patch, from the mesh files."""
     d = Path(folder) / 'constant/polyMesh'; body = lambda n: re.search(r'\n\d+\s*\n\((.*)\)', (d / n).read_text(), re.S).group(1)
     P = numbers(body('points')).reshape(-1, 3); own = numbers(body('owner')).astype(int); nei = numbers(body('neighbour')).astype(int); raw = re.findall(r'(\d+)\(([^)]*)\)', body('faces')); k = np.array([int(a) for a, _ in raw]); v = np.array(' '.join(b for _, b in raw).split(), int); at = np.concatenate([[0], np.cumsum(k)[:-1]])
-    F = np.add.reduceat(P[v], at) / k[:, None]; n = own.max() + 1; box = np.full((2, n, 3), 1e9); box[1] *= -1
+    F = np.add.reduceat(P[v], at) / k[:, None]; n = max(own.max(), nei.max()) + 1; box = np.full((2, n, 3), 1e9); box[1] *= -1
     for who, f in ((own, slice(None)), (nei, slice(0, len(nei)))):
         face = np.repeat(np.arange(len(k)), k); keep = face < len(who); np.minimum.at(box[0], who[face[keep]], P[v[keep]]); np.maximum.at(box[1], who[face[keep]], P[v[keep]])
     b = re.findall(r'\n    (\w+)\n    \{.*?nFaces\s+(\d+);.*?startFace\s+(\d+);', (d / 'boundary').read_text(), re.S); return box.mean(0), {a: F[int(s):int(s) + int(m)] for a, m, s in b}
