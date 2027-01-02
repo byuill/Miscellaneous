@@ -88,6 +88,21 @@ On the old grid the slit on her upstream side was too narrow for the cells and s
 - Her hull does not plough the soil or press it down.
 - The river level and the water on the land stay fixed.
 
+**Would sand settling out change this?**
+
+![Where sand settles](sand.png)
+
+`sand.py` sends sand through the saved flow of the finished run with the ship. Sand comes from the soil that washes away and from the river, is carried by the flow averaged over depth, falls at its settling speed and is lifted again by the stress on the bed (Garcia and Parker 1991). It does not push back on the ship or the OpenFOAM flow. Middle guess: 0.2 mm sand, 30% of the levee, and 0.1 kg/m3 in the river.
+
+- **Nearly all of it leaves.** About 2% of the sand from the levee settles inside the model (309 of 14,500 m3), and also about 2% if the levee is all coarse sand (0.5 mm).
+- **Two small bars form in the eddies just behind the levee ends.** Each is about 110 m2 and 0.5 m (1.7 ft) thick on average, or 1 m (3.4 ft) if the levee is all sand. They hold 64 and 67 m3, next to a hole of 49,000 m3.
+- **Almost nothing settles in the gap or under the ship.** The average under her is under 2 cm in all eight cases, 1 cm or less in the middle guess.
+- **One case stands out.** If sand drops out much faster than the middle guess, a bar up to 8 m thick forms in the deep river upstream of her stern. Its top stays below her keel.
+
+So sand would trim the corners. It does not look likely to change how the gap widened or where she stopped.
+
+Checks: the corrected flow through the gap is 718 m3/s against 716 in the run, and 914 against 914. Sand in equals sand out plus sand left to within 0.1%. Limits: bedload (sand rolling along the bed) is left out. The flooded land is only 110 m deep in the model and the water there runs off shallow and fast. Real flooded land would have ponded and slowed the water, so sand would have dropped closer. The splay itself belongs in a larger model such as the Caernarvon one.
+
 **Stress on the banks, ground held still**
 
 ![Stress on the ground with and without the ship](bank-stress.png)
@@ -149,6 +164,8 @@ python long_run.py runs/slowbare 540                    # the same, no ship
 python scour.py runs/slow look.png 3                    # quick look and numbers
 python scour_film.py runs/slow scour.mp4 --speed 25     # film
 python scour_figure.py runs/slow runs/slowbare scour.png
+python sand.py runs/slow sand.npz                       # where sand would settle, about 5 minutes
+python sand_figure.py runs/slow sand.npz sand.png
 python report.py runs                                   # results.json
 ```
 
