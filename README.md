@@ -14,10 +14,11 @@ This branch holds results only. The code and guides are on the branch `crevasse-
 | `junior-tug` | Harbor tug |
 | `junior-bare` | Ground that washes away, 66 ft starting hole, no ship |
 | `washing-ship` | Same ground and hole, with the *Inspector* bow in |
+| `washing-ship-long-fine` | Finer grid, erosion sped up 270 times, deeper floor, run until she came to rest (960 s). **Use this one.** The coarser `washing-ship` runs wrongly block the water on her upstream side |
 | `lodged-ship-stress` | Ship in the 105 ft gap, ground held still, for bank stress |
 | `washing-ship-double-speed` | The same again with erosion sped up 1080 times and not 540, as a check |
 
-`*-maps.zip` has the case setup, the ship's log and one map a second. `*-last-3d.zip` has the mesh and the last full 3D flow, split over two processors; unzip both into one folder to carry a run on (`python junior.py run FOLDER --end SECONDS`). Full 3D flow at earlier times was not kept.
+Long runs come in pieces (`setup-and-ship-log`, `maps-1of3` ..., `last-3d-processor0` and `1`): unzip them all in one place. `*-maps.zip` has the case setup, the ship's log and one map a second. `*-last-3d.zip` has the mesh and the last full 3D flow, split over two processors; unzip both into one folder to carry a run on (`python junior.py run FOLDER --end SECONDS`). Full 3D flow at earlier times was not kept.
 
 - **Ship log** `vessel/vessel-*.dat`: plain text, the first line names the columns. Metres, seconds, newtons, degrees.
 - **Maps** `vessel/maps/<second>.bin`: read with `view.load(file)` in `Junior-Crevasse/view.py`. Water height, surface speed x and y, speed near the bed x and y. Runs where the ground can change also have ground height and bed stress (hundreds of pascals).
