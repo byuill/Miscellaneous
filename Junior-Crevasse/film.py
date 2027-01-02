@@ -68,11 +68,12 @@ def ship(v, kind):
     return parts
 
 
-def trees(seed=27):
-    """Willows on the batture and oaks by the gap, roughly where the photos show them."""
+def trees(seed=27, land=S.height, clear=None):
+    """Willows on the batture and oaks by the gap, roughly where the photos show them. clear(x, y) leaves trees out."""
     r = np.random.default_rng(seed); spots = [(-27, -17, 9), (-33, 7, 6), (-40, -22, 7)] + [(a, S.line(a) + r.uniform(8, 20), r.uniform(4, 7.5)) for a in np.arange(38, 178, 3.2)] + [(a, r.uniform(7, 11.5), r.uniform(3, 5.5)) for a in np.arange(-88, -38, 4.)] + [(r.uniform(-85, 120), r.uniform(-105, -70), r.uniform(5, 9)) for _ in range(16)]; leaf, wood = pv.MultiBlock(), pv.MultiBlock()
     for a, b, h in spots:
-        g = float(S.height(a, b))
+        g = float(land(a, b))
+        if clear and clear(a, b): continue
         if b > 12 + 1e-9 and g < -2.4: continue
         wood.append(pv.Cylinder(center=(a, b, g + .3 * h), direction=(0, 0, 1), radius=.05 * h, height=.65 * h, resolution=8))
         for _ in range(11): leaf.append(pv.Icosphere(radius=h * r.uniform(.11, .2), center=(a + r.normal(0, .17 * h), b + r.normal(0, .17 * h), g + h * r.uniform(.5, 1.)), nsub=1))
@@ -80,10 +81,16 @@ def trees(seed=27):
 
 
 class Film:
+    land, clear = staticmethod(S.height), None        # the ground, and where no trees stand
+
+    def sink(self, x, y, z):
+        """Room for a picture of the ground that changes: nothing to hide here."""
+        return z
+
     def __init__(self, folder, size=(1920, 1080), look='land', tracers=5200, style='color'):
         self.folder = Path(folder); self.M = view.maps(folder); self.t = np.array([float(m.stem) for m in self.M]); self.q = view.series(folder); self.size = size; self.look = look
         c = json.loads((self.folder / 'try.json').read_text()) if (self.folder / 'try.json').exists() else dict(name='open', begin=self.t[0]); self.name, self.begin = c['name'], c['begin']; self.plan = junior.TRIES[self.name]; self.v = self.plan['vessel']; self.with_ship = self.plan.get('present', True)
-        x, y, a = view.load(self.M[0]); self.x, self.y = x, y; self.X, self.Y = np.meshgrid(x, y); self.ground = S.height(self.X, self.Y); self.edge = .07 + np.where(self.X > 128, 1.5, .55) * np.hypot(*np.gradient(self.ground, x[1] - x[0])) + 5 * (self.ground > .2); self.cache = {}
+        x, y, a = view.load(self.M[0]); self.x, self.y = x, y; self.X, self.Y = np.meshgrid(x, y); self.ground = self.land(self.X, self.Y); self.edge = .07 + np.where(self.X > 128, 1.5, .55) * np.hypot(*np.gradient(self.ground, x[1] - x[0])) + 5 * (self.ground > .2); self.cache = {}
         n = gaussian_filter(np.random.default_rng(9).normal(size=(256, 256)), .8, mode='wrap'); self.noise = n / n.std()
         self.r = np.random.default_rng(4); self.n = tracers; self.p = np.stack([self.r.uniform(x[0], x[-1], tracers), self.r.uniform(y[0], y[-1], tracers)], 1); self.old = [self.p.copy() for _ in range(5)]
         self.set_up()
@@ -91,15 +98,15 @@ class Film:
     def set_up(self):
         p = self.pl = pv.Plotter(off_screen=True, window_size=self.size, lighting='none'); p.set_background('#d9d5ca', top='#eceae4'); p.enable_anti_aliasing('ssaa')
         side = 1 if self.look in ('river', 'april24') else -1; sun = pv.Light(position=(-140, 190 * side, 210), focal_point=(0, 0, 0), intensity=.95, light_type='scene light'); sun.positional = False; p.add_light(sun); fill = pv.Light(position=(150, -200 * side, 160), focal_point=(0, 0, 0), intensity=.38, light_type='scene light'); fill.positional = False; p.add_light(fill); p.add_light(pv.Light(light_type='headlight', intensity=.18))
-        gx = np.concatenate([np.arange(-620, S.LOW[0], 5.), np.arange(S.LOW[0], S.HIGH[0], .75), np.arange(S.HIGH[0], 620, 5.)]); gy = np.concatenate([np.arange(-330, S.LOW[1], 5.), np.arange(S.LOW[1], 62, .75)]); GX, GY = np.meshgrid(gx, gy, indexing='ij'); Z = S.height(GX, GY); g = pv.StructuredGrid(GX, GY, Z); rough = gaussian_filter(np.random.default_rng(1).normal(size=Z.shape), 1.3) * 3; crest = np.clip((Z + 2.3) / 1.6, 0, 1)[..., None]; grass, soil, path = rgb('#6f7f45'), rgb('#7a6245'), rgb('#b59a72')
+        gx = np.concatenate([np.arange(-620, S.LOW[0], 5.), np.arange(S.LOW[0], S.HIGH[0], .75), np.arange(S.HIGH[0], 620, 5.)]); gy = np.concatenate([np.arange(-330, S.LOW[1], 5.), np.arange(S.LOW[1], 62, .75)]); GX, GY = np.meshgrid(gx, gy, indexing='ij'); Z = self.sink(GX, GY, self.land(GX, GY)); g = pv.StructuredGrid(GX, GY, Z); rough = gaussian_filter(np.random.default_rng(1).normal(size=Z.shape), 1.3) * 3; crest = np.clip((Z + 2.3) / 1.6, 0, 1)[..., None]; grass, soil, path = rgb('#6f7f45'), rgb('#7a6245'), rgb('#b59a72')
         slope = np.hypot(*np.gradient(Z, gx, gy)); bare = np.clip((slope - .55) / .25, 0, 1)[..., None]; top = np.clip((Z - .78) / .15, 0, 1)[..., None]; col = soil * (1 - crest) + grass * crest; col = col * (1 - bare) + soil * .85 * bare; col = col * (1 - .8 * top) + path * .8 * top; g['c'] = np.clip(col * (1 + .09 * rough[..., None]), 0, 1).reshape(-1, 3, order='F'); p.add_mesh(g, scalars='c', rgb=True, smooth_shading=True, specular=0)
         # Still water beyond the edge of the model, so the river and the flooded fields do not just stop
         for level, cells in ((0., [(-620, S.LOW[0] + 1.5), (S.HIGH[0] - 1.5, 620)]), (S.LAND_WATER, [(-620, S.LOW[0] + 1.5), (S.HIGH[0] - 1.5, 620)])):
             for a0, a1 in cells:
-                a = np.linspace(a0, a1, 220); river = level == 0; base = np.concatenate([np.linspace(0, 1, 70) ** 1.6]); A, B = np.meshgrid(a, base, indexing='ij'); mid = S.line(A); Y = mid + 1.2 * (1 if river else -1) + (B * (1100 - mid) if river else -B * (mid + 330)); d = np.clip(-S.height(A, Y) / 9, 0, 1)[..., None] * .55; q = pv.StructuredGrid(A, Y, np.full(A.shape, level - .03)); q['c'] = (MUD * (1 - d) + DEEP * d).reshape(-1, 3, order='F'); p.add_mesh(q, scalars='c', rgb=True, specular=.3, specular_power=25)
+                a = np.linspace(a0, a1, 220); river = level == 0; base = np.concatenate([np.linspace(0, 1, 70) ** 1.6]); A, B = np.meshgrid(a, base, indexing='ij'); mid = S.line(A); Y = mid + 1.2 * (1 if river else -1) + (B * (1100 - mid) if river else -B * (mid + 330)); d = np.clip(-self.land(A, Y) / 9, 0, 1)[..., None] * .55; q = pv.StructuredGrid(A, Y, np.full(A.shape, level - .03)); q['c'] = (MUD * (1 - d) + DEEP * d).reshape(-1, 3, order='F'); p.add_mesh(q, scalars='c', rgb=True, specular=.3, specular_power=25)
         p.add_mesh(pv.Plane(center=((S.LOW[0] + S.HIGH[0]) / 2, 618, -.03), i_size=S.HIGH[0] - S.LOW[0], j_size=970), color=pv.Color((MUD * .45 + DEEP * .55)), specular=.3, specular_power=25)
         a = np.linspace(*[S.LOW[0], S.HIGH[0]], 60); A, B = np.meshgrid(a, np.linspace(-330, S.LOW[1] + 1.5, 20), indexing='ij'); p.add_mesh(pv.StructuredGrid(A, B, np.full(A.shape, S.LAND_WATER - .02)), color=pv.Color(MUD * .92 + DEEP * .08), specular=.3, specular_power=25)
-        leaf, wood = trees(); p.add_mesh(leaf, color='#4b5838', smooth_shading=False); p.add_mesh(wood, color='#5b4936')
+        leaf, wood = trees(land=self.land, clear=self.clear); p.add_mesh(leaf, color='#4b5838', smooth_shading=False); p.add_mesh(wood, color='#5b4936')
         for a, b, d in ((-62, -62, 10), (-45, -80, 30), (70, -85, -15)):
             h = pv.Box((-4.5, 4.5, -3.2, 3.2, 0, 3.4)); roof = pv.PolyData(np.array([(-5, -3.8, 3.4), (5, -3.8, 3.4), (5, 3.8, 3.4), (-5, 3.8, 3.4), (-5, 0, 6), (5, 0, 6)], float), np.array([4, 0, 1, 5, 4, 4, 2, 3, 4, 5, 3, 1, 2, 5, 3, 3, 0, 4])); 
             for m, c in ((h, '#e4dfd2'), (roof, '#7c746a')): p.add_mesh(m.rotate_z(d).translate((a, b, S.GROUND + .5)), color=c)

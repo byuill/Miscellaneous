@@ -8,8 +8,9 @@ import scene as S
 
 
 def load(f):
-    """One saved map: x, y of the cells, then water height, surface speed (x, y) and speed near the bed (x, y)."""
-    b = Path(f).read_bytes(); nx, ny, x0, y0, h = np.frombuffer(b[:20], '<f4'); nx, ny = int(nx), int(ny); a = np.frombuffer(b[20:], '<i2').reshape(5, ny, nx) / 1000.; return x0 + h * (np.arange(nx) + .5), y0 + h * (np.arange(ny) + .5), a
+    """One saved map: x, y of the cells, then water height, surface speed (x, y), speed near the bed (x, y) and, in newer runs,
+    the ground height and the stress on it (in units of 100 Pa)."""
+    b = Path(f).read_bytes(); nx, ny, x0, y0, h = np.frombuffer(b[:20], '<f4'); nx, ny = int(nx), int(ny); a = np.frombuffer(b[20:], '<i2').reshape(-1, ny, nx) / 1000.; return x0 + h * (np.arange(nx) + .5), y0 + h * (np.arange(ny) + .5), a
 
 
 def maps(folder):

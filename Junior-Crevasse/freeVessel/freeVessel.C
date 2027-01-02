@@ -29,6 +29,12 @@ Foam::scalar Foam::fv::freeVessel::height(const scalar x, const scalar y) const
     #undef H
 }
 
+Foam::scalar Foam::fv::freeVessel::floorHeight(const scalar x, const scalar y) const
+{
+    const label i = min(max(label((x - gx0_)/gd_ + 0.5), label(0)), gnx_ - 1), j = min(max(label((y - gy0_)/gd_ + 0.5), label(0)), gny_ - 1);
+    return floor_[j*gnx_ + i];
+}
+
 Foam::scalar Foam::fv::freeVessel::half(const scalar xl, const scalar zl) const
 {
     const scalar up = min(max(zl/D_, scalar(0)), scalar(1)), cut = rake_*(1 - up);
@@ -78,7 +84,8 @@ Foam::fv::freeVessel::freeVessel(const word& name, const word& modelType, const 
     stiff_(coeffs_.lookupOrDefault("stiffness", 1.5e5)), bearing_(coeffs_.lookupOrDefault("bearing", 8e4)), friction_(coeffs_.lookupOrDefault("friction", 0.35)),
     follow_(coeffs_.lookupOrDefault("followWater", false)),
     gapY_(coeffs_.get<scalar>("gapY")), gapLow_(coeffs_.get<scalar>("gapLow")), gapHigh_(coeffs_.get<scalar>("gapHigh")), gapThick_(coeffs_.lookupOrDefault("gapThick", 2.5)),
-    lastIndex_(-1), every_(coeffs_.lookupOrDefault("mapEvery", 1.0)), next_(0), mapCell_(coeffs_.lookupOrDefault("mapCell", 1.25)), top_(0), c_(mesh.nCells(), Zero), w_(mesh.nCells(), Zero)
+    lastIndex_(-1), every_(coeffs_.lookupOrDefault("mapEvery", 1.0)), next_(0), mapCell_(coeffs_.lookupOrDefault("mapCell", 1.25)), top_(0), c_(mesh.nCells(), Zero), w_(mesh.nCells(), Zero),
+    mobile_(coeffs_.found("floor")), mobileOn_(false), rate_(0), threshold_(0), steepest_(1), begin_(GREAT), rough_(coeffs_.lookupOrDefault("roughness", 0.01)), lastWear_(mesh.time().value()), lost_(0), s_(mesh.nCells(), Zero), shownTime_(0)
 {
     top_ = mesh.bounds().max().z(); next_ = mesh.time().value();
     fieldNames_.setSize(1, "U");
@@ -96,6 +103,22 @@ Foam::fv::freeVessel::freeVessel(const word& name, const word& modelType, const 
         forAll(ground_, i) in >> ground_[i];
     }
 
+    pull_.setSize(ground_.size(), Zero); samples_.setSize(ground_.size(), Zero); shown_.setSize(ground_.size(), Zero);
+    if (mobile_)
+    {
+        fileName f(coeffs_.get<fileName>("floor")); f.expand();
+        IFstream in(f); label a, b; scalar x, y, d; in >> a >> b >> x >> y >> d;
+        floor_.setSize(ground_.size()); forAll(floor_, i) in >> floor_[i];
+        // mm an hour per pascal, times the speed-up, as metres a second per pascal
+        rate_ = coeffs_.get<scalar>("erodibility")*1e-3/3600*coeffs_.get<scalar>("speedUp");
+        threshold_ = coeffs_.get<scalar>("threshold"); steepest_ = coeffs_.get<scalar>("steepest"); begin_ = coeffs_.get<scalar>("erodeFrom");
+        // The ground as it was when a run was stopped
+        const fileName kept(mesh.time().globalPath()/"vessel"/("ground-" + mesh.time().timeName() + ".bin"));
+        std::ifstream old(kept.c_str(), std::ios::binary);
+        if (old) { old.read(reinterpret_cast<char*>(ground_.data()), sizeof(scalar)*ground_.size()); old.read(reinterpret_cast<char*>(&lost_), sizeof(scalar)); Info<< "Ground carried on from " << kept << endl; }
+        fill();
+    }
+
     // Carry on from a stopped run
     IOobject saved(name + "State", mesh.time().timeName(), "uniform", mesh.time(), IOobject::READ_IF_PRESENT, IOobject::NO_WRITE, false);
     if (saved.typeHeaderOk<IOdictionary>(true))
@@ -107,7 +130,7 @@ Foam::fv::freeVessel::freeVessel(const word& name, const word& modelType, const 
     {
         const fileName d(mesh.time().globalPath()/"vessel"); mkDir(d);
         file_.reset(new OFstream(d/(name + "-" + mesh.time().timeName() + ".dat")));
-        file_() << "# time x y heading_deg keel | water Fx Fy Mz | ground Fx Fy Mz | tugs Fx Fy Mz | gap_flow_m3s | vx vy turn" << endl;
+        file_() << "# time x y heading_deg keel | water Fx Fy Mz | ground Fx Fy Mz | tugs Fx Fy Mz | gap_flow_m3s | vx vy turn | soil_lost_m3" << endl;
     }
 }
 
@@ -213,16 +236,91 @@ void Foam::fv::freeVessel::move(const scalarField& rho, const vectorField& U)
     if (Pstream::master())
     {
         file_() << t << ' ' << x_ << ' ' << y_ << ' ' << psi_/deg << ' ' << keel_ << ' ' << fx_ << ' ' << fy_ << ' ' << mz_ << ' ' << ground.x() << ' ' << ground.y() << ' ' << ground.z()
-            << ' ' << tug.x() << ' ' << tug.y() << ' ' << tug.z() << ' ' << Q << ' ' << u_ << ' ' << v_ << ' ' << r_ << endl;
+            << ' ' << tug.x() << ' ' << tug.y() << ' ' << tug.z() << ' ' << Q << ' ' << u_ << ' ' << v_ << ' ' << r_ << ' ' << lost_ << endl;
     }
     // Saved beside each stored time, so a stopped run can go on
     if (mesh_.time().writeTime())
     {
+        if (mobile_ && Pstream::master())
+        {
+            std::ofstream out((mesh_.time().globalPath()/"vessel"/("ground-" + mesh_.time().timeName() + ".bin")).c_str(), std::ios::binary);
+            out.write(reinterpret_cast<const char*>(ground_.cdata()), sizeof(scalar)*ground_.size()); out.write(reinterpret_cast<const char*>(&lost_), sizeof(scalar));
+        }
         IOdictionary d(IOobject(name_ + "State", mesh_.time().timeName(), "uniform", mesh_.time(), IOobject::NO_READ, IOobject::NO_WRITE, false));
         label k = 0;
         for (const scalar a : {x_, y_, psi_, keel_, u_, v_, r_, ax_, ay_, ar_, fx_, fy_, mz_, um_, vm_, rm_}) d.add(word("s" + Foam::name(k++)), a);
         d.regIOobject::write();
     }
+}
+
+void Foam::fv::freeVessel::fill()
+{
+    const vectorField& C = mesh_.C(); const scalarField& V = mesh_.V();
+    forAll(s_, i)
+    {
+        const scalar tall = 0.4*Foam::cbrt(V[i]/0.4);      // cells are 0.4 as tall as wide
+        s_[i] = min(max((height(C[i].x(), C[i].y()) - C[i].z())/tall + 0.5, scalar(0)), scalar(1));
+    }
+}
+
+void Foam::fv::freeVessel::feel(const scalarField& rho, const vectorField& U)
+{
+    // Stress from the speed a little way off the bed and the law of the wall, booked on the patch of ground straight below along the slope
+    const vectorField& C = mesh_.C();
+    forAll(C, i)
+    {
+        if (rho[i] < 0.5*rhoW || s_[i] >= 0.5 || c_[i] > 0) continue;
+        const scalar x = C[i].x(), y = C[i].y(), up = C[i].z() - height(x, y);
+        if (up < 0 || up > 4.5) continue;
+        const scalar e = 1, hx = (height(x + e, y) - height(x - e, y))/(2*e), hy = (height(x, y + e) - height(x, y - e))/(2*e), k = Foam::sqrt(1 + hx*hx + hy*hy), d = up/k;
+        if (d < 0.35 || d > 1.5) continue;
+        const label a = label((x + hx*d/k - gx0_)/gd_ + 0.5), b = label((y + hy*d/k - gy0_)/gd_ + 0.5);
+        const scalar q = 0.4/Foam::log(d/rough_), stress = rhoW*q*q*magSqr(U[i]);
+        for (label m = -1; m <= 1; ++m) for (label n = -1; n <= 1; ++n)
+        {
+            const label p = a + m, r = b + n; if (p < 0 || r < 0 || p >= gnx_ || r >= gny_) continue;
+            const scalar w = (m ? 0.5 : 1)*(n ? 0.5 : 1); pull_[r*gnx_ + p] += w*stress; samples_[r*gnx_ + p] += w;
+        }
+    }
+}
+
+void Foam::fv::freeVessel::wear()
+{
+    const scalar t = mesh_.time().value(), step = t - lastWear_; lastWear_ = t;
+    reduce(pull_, sumOp<scalarField>()); reduce(samples_, sumOp<scalarField>());
+    forAll(pull_, i) { pull_[i] = samples_[i] > 0 ? pull_[i]/samples_[i] : 0; shown_[i] += pull_[i]*step; }
+    shownTime_ += step;
+    if (mobile_ && t > begin_)
+    {
+        const scalar cell = gd_*gd_; scalarField h(ground_.size()); forAll(h, i) h[i] = ground_[i];
+        for (label j = 1; j < gny_ - 1; ++j) for (label i = 1; i < gnx_ - 1; ++i)
+        {
+            const label e = j*gnx_ + i; if (ground_[e] <= floor_[e] + 1e-4) continue;
+            const scalar sx = (ground_[e + 1] - ground_[e - 1])/(2*gd_), sy = (ground_[e + gnx_] - ground_[e - gnx_])/(2*gd_);
+            // Worn off square to the surface, so a steep bank moves sideways
+            const scalar off = rate_*max(pull_[e] - threshold_, scalar(0))*step*min(Foam::sqrt(1 + sx*sx + sy*sy), scalar(2));
+            h[e] = max(ground_[e] - off, floor_[e]); lost_ += (ground_[e] - h[e])*cell;
+        }
+        // Banks steeper than they can stand slide down; the soil stays and the water then takes it from the foot
+        for (label pass = 0; pass < 12; ++pass)
+        {
+            bool moved = false;
+            for (label j = 1; j < gny_ - 1; ++j) for (label i = 1; i < gnx_ - 1; ++i)
+            {
+                const label e = j*gnx_ + i;
+                for (const label o : {e + 1, e + gnx_})
+                {
+                    const scalar over = mag(h[e] - h[o]) - steepest_*gd_; if (over <= 1e-3) continue;
+                    const label hi = h[e] > h[o] ? e : o, lo = h[e] > h[o] ? o : e; const scalar m = min(0.25*over, h[hi] - floor_[hi]); if (m <= 0) continue;
+                    h[hi] -= m; h[lo] += m; moved = true;
+                }
+            }
+            if (!moved) break;
+        }
+        forAll(h, i) ground_[i] = h[i];
+        fill();
+    }
+    pull_ = 0; samples_ = 0;
 }
 
 void Foam::fv::freeVessel::maps(const scalarField& rho, const vectorField& U)
@@ -249,16 +347,28 @@ void Foam::fv::freeVessel::maps(const scalarField& rho, const vectorField& U)
         if (pass == 0) { reduce(air, sumOp<scalarField>()); air = top_ - air; }
     }
     for (scalarField* f : {&near, &low, &us, &vs, &ub, &vb}) reduce(*f, sumOp<scalarField>());
-    if (!Pstream::master()) return;
+    if (!Pstream::master()) { shown_ = 0; shownTime_ = 0; return; }
     const fileName d(mesh_.time().globalPath()/"vessel"/"maps"); mkDir(d);
     char name[40]; snprintf(name, 40, "%09.3f.bin", mesh_.time().value()); std::ofstream out((d/fileName(name)).c_str(), std::ios::binary);
     const float head[5] = {float(nx), float(ny), float(b.min().x()), float(b.min().y()), float(h)}; out.write(reinterpret_cast<const char*>(head), sizeof(head));
     std::vector<short> s(n); const scalarField* F[5] = {&air, &us, &vs, &ub, &vb}; const scalarField* W[5] = {nullptr, &near, &near, &low, &low};
+    auto pack = [&](const scalar v) { return short(min(max(v, scalar(-32.7)), scalar(32.7))*1000); };
     for (label f = 0; f < 5; ++f)
     {
         for (label e = 0; e < n; ++e) s[e] = short(1000*min(max((*F[f])[e]/(W[f] ? (*W[f])[e] + 1e-6 : scalar(1)), scalar(-32)), scalar(32)));
         out.write(reinterpret_cast<const char*>(s.data()), 2*n);
     }
+    // The ground itself, and the stress on it in tenths of a kilopascal, averaged since the last map
+    for (label f = 0; f < 2; ++f)
+    {
+        for (label j = 0; j < ny; ++j) for (label i = 0; i < nx; ++i)
+        {
+            const scalar x = b.min().x() + (i + 0.5)*h, y = b.min().y() + (j + 0.5)*h; const label e = label((y - gy0_)/gd_ + 0.5)*gnx_ + label((x - gx0_)/gd_ + 0.5);
+            s[j*nx + i] = pack(f == 0 ? height(x, y) : shown_[e]/max(shownTime_, SMALL)/100);
+        }
+        out.write(reinterpret_cast<const char*>(s.data()), 2*n);
+    }
+    shown_ = 0; shownTime_ = 0;
 }
 
 void Foam::fv::freeVessel::addSup(const volScalarField& rho, fvMatrix<vector>& eqn, const label)
@@ -267,15 +377,38 @@ void Foam::fv::freeVessel::addSup(const volScalarField& rho, fvMatrix<vector>& e
     if (index != lastIndex_)
     {
         if (lastIndex_ >= 0 || !present_) move(rho, eqn.psi());
+        feel(rho, eqn.psi());
+        if (mesh_.time().value() >= lastWear_ + 0.25) wear();
         if (mesh_.time().value() >= next_ - 1e-6) { maps(rho, eqn.psi()); next_ += every_; }
         lastIndex_ = index;
     }
-    if (!present_) return;
-
     const scalar dt = mesh_.time().deltaTValue(), keelRate = 0;
     const scalarField& V = mesh_.V(); const vectorField& C = mesh_.C();
     scalarField& diag = eqn.diag(); vectorField& source = eqn.source();
     c_ = 0;
+    if (mobile_)
+    {
+        // Cells mostly full of soil hold the water still; a thinner layer only drags on it. Left alone, the eddy viscosity between a still cell and
+        // the running water beside it grips about ten times too hard, so there it is set to give the friction of the law of the wall.
+        const vectorField& U = eqn.psi();
+        scalarField& nut = mesh_.lookupObjectRef<volScalarField>("nut").primitiveFieldRef();
+        forAll(s_, i)
+        {
+            const scalar x = C[i].x(), y = C[i].y(), up = C[i].z() - height(x, y), wide = Foam::cbrt(V[i]/0.4);
+            if (up > 2*wide || floorHeight(x, y) > height(x, y) - 1e-3) { if (s_[i] <= 0) continue; }
+            else if (s_[i] >= 0.5) nut[i] = 0;
+            else
+            {
+                const scalar e = 1, hx = (height(x + e, y) - height(x - e, y))/(2*e), hy = (height(x, y + e) - height(x, y - e))/(2*e), k = 1/Foam::sqrt(1 + hx*hx + hy*hy);
+                const scalar gap = wide*(0.4*k + Foam::sqrt(max(1 - k*k, scalar(0))));       // cell size square to the ground
+                if (up*k < 1.1*gap) nut[i] = min(nut[i], 2*sqr(0.4/Foam::log(max(0.5*gap, scalar(0.2))/rough_))*mag(U[i])*gap + 1e-6);
+            }
+            if (s_[i] <= 0) continue;
+            const scalar full = min(max((s_[i] - 0.45)/0.15, scalar(0)), scalar(1)), tall = 0.4*Foam::cbrt(V[i]/0.4);
+            diag[i] -= (full/(1 - full + 1e-3)/dt + 0.006*s_[i]*mag(U[i])/tall)*rho[i]*V[i];
+        }
+    }
+    if (!present_) return;
     forAll(c_, i)
     {
         const scalar d = distance(C[i]);

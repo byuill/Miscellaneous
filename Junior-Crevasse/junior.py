@@ -31,6 +31,8 @@ TRIES = {
     'open': dict(vessel=SHIP, present=False, end=150),
     'inspector': dict(vessel=SHIP, title='The Inspector, as it happened', start=(-3., 56., -90.), goal=(-3., 52., -90.), push=[(0, 0)], turn=[(0, 0)], ahead=[(0, 400 * KN), (60, 400 * KN), (62, 0)], hold=8., end=260),
     'swung': dict(vessel=SHIP, title='The Inspector, with banks that give way', start=(-3., 56., -90.), goal=(-3., 52., -90.), push=[(0, 0)], turn=[(0, 0)], ahead=[(0, 400 * KN), (40, 400 * KN), (42, 0)], hold=8., soil=(1.5e4, .08), end=260),
+    'dug': dict(vessel=SHIP, title='The Inspector in ground that washes away', start=(0., 43., -90.), goal=(0., 43., -90.), push=[(0, 0)], turn=[(0, 0)], ahead=[(0, 400 * KN), (68, 400 * KN), (70, 0)], hold=12., gap=(-64, 64), end=390),
+    'bare': dict(vessel=SHIP, present=False, gap=(-64, 64), end=390),
     'scuttled': dict(vessel=SHIP, title='The ship laid across the gap, then sunk', start=(8., 42., 180.), goal=[(0, (8., 16., 180.))], push=[(0, 300 * KN)], turn=[(0, 8e6)], ahead=[(0, 0)], sink=[(110, 3.5), (170, 9.)], end=260),
     'barge': dict(vessel=BARGE, title='A river barge, then sunk', start=(2., 40., 180.), goal=[(0, (2., 8., 180.))], push=[(0, 120 * KN)], turn=[(0, 2e6)], ahead=[(0, 0)], sink=[(100, 2.4), (150, 6.5)], end=220),
     'tug': dict(vessel=TUG, title='A harbor tug', bob=.8, start=(-30., 46., 20.), goal=[(0, (0., 14., 180.))], push=[(0, 60 * KN)], turn=[(0, 3e5)], ahead=[(0, 0)], end=120),
@@ -50,7 +52,11 @@ def sh(folder, *cmd, log=None):
     if r.returncode: raise SystemExit(f'{" ".join(map(str, cmd))} failed, see {f.name}')
 
 
-def mesh(folder, cell):
+GROUNDS = {'hole': S.height, 'notch': S.notch}
+
+
+def mesh(folder, cell, mobile=None):
+    """mobile: name of the starting ground that may wash away. The mesh then reaches down to the floor and the soil fills its cells."""
     (x0, y0), (x1, y1), z0, z1 = S.LOW, S.HIGH, -15.5, 3.5; nx = round((x1 - x0) / cell); ny0, ny1 = round(-y0 / cell), round(y1 / cell); nz = round((z1 - z0) / (.4 * cell))
     v = ' '.join(f'({x} {y} {z})' for z in (z0, z1) for y in (y0, 0, y1) for x in (x0, x1)); i = lambda a, b, c: c * 6 + b * 2 + a
     hexa = lambda b, n: f'hex ({i(0, b, 0)} {i(1, b, 0)} {i(1, b + 1, 0)} {i(0, b + 1, 0)} {i(0, b, 1)} {i(1, b, 1)} {i(1, b + 1, 1)} {i(0, b + 1, 1)}) ({nx} {n} {nz}) simpleGrading (1 1 1)'
@@ -58,15 +64,16 @@ def mesh(folder, cell):
     put(folder, 'system/blockMeshDict', f'''scale 1; vertices ({v}); blocks ({hexa(0, ny0)} {hexa(1, ny1)}); edges (); mergePatchPairs ();
 boundary ({patch('upRiver', side(0, 1))} {patch('upLand', side(0, 0))} {patch('down', side(1, 0), side(1, 1))} {patch('landSide', q((0, 0, 0), (1, 0, 0), (1, 0, 1), (0, 0, 1)))}
 {patch('riverSide', q((0, 2, 0), (0, 2, 1), (1, 2, 1), (1, 2, 0)))} {patch('top', flat(0, 1), flat(1, 1))} {patch('deep', flat(0, 0), flat(1, 0))});''')
-    (Path(folder) / 'constant/triSurface').mkdir(parents=True, exist_ok=True); S.stl(Path(folder) / 'constant/triSurface/ground.stl'); S.grid(Path(folder) / 'constant/ground.dat')
+    (Path(folder) / 'constant/triSurface').mkdir(parents=True, exist_ok=True); ground = GROUNDS[mobile or 'hole']; under = (lambda x, y: S.floor(x, y, ground)) if mobile else ground; S.stl(Path(folder) / 'constant/triSurface/ground.stl', height=under); S.grid(Path(folder) / 'constant/ground.dat', height=ground); near = '(-68 -51 -9.7); max (72 35 1.6)' if mobile else '(-46 -42 -7.2); max (136 36 1.6)'
+    if mobile: S.grid(Path(folder) / 'constant/floor.dat', height=under)
     put(folder, 'system/snappyHexMeshDict', '''castellatedMesh true; snap true; addLayers false;
-geometry { ground.stl { type triSurfaceMesh; name ground; } near { type searchableBox; min (-46 -42 -7.2); max (136 36 1.6); } }
+geometry { ground.stl { type triSurfaceMesh; name ground; } near { type searchableBox; min NEAR; } }
 castellatedMeshControls { maxLocalCells 2000000; maxGlobalCells 3000000; minRefinementCells 0; nCellsBetweenLevels 2; features (); refinementSurfaces { ground { level (0 0); patchInfo { type wall; } } }
  resolveFeatureAngle 60; refinementRegions { near { mode inside; levels ((1e15 1)); } } locationInMesh (3.13 60.37 1.07); allowFreeStandingZoneFaces true; }
 snapControls { nSmoothPatch 3; tolerance 2.0; nSolveIter 40; nRelaxIter 5; nFeatureSnapIter 0; }
 addLayersControls { relativeSizes true; layers {} expansionRatio 1; finalLayerThickness .3; minThickness .1; nGrow 0; featureAngle 60; nRelaxIter 3; nSmoothSurfaceNormals 1; nSmoothNormals 3; nSmoothThickness 10; maxFaceThicknessRatio .5; maxThicknessToMedialRatio .3; minMedianAxisAngle 90; nBufferCellsNoExtrude 0; nLayerIter 50; }
 meshQualityControls { maxNonOrtho 65; maxBoundarySkewness 20; maxInternalSkewness 4; maxConcave 80; minVol 1e-13; minTetQuality -1e30; minArea -1; minTwist .02; minDeterminant .001; minFaceWeight .05; minVolRatio .01; minTriangleTwist -1; nSmoothScale 4; errorReduction .75; }
-writeFlags (); mergeTolerance 1e-6;''')
+writeFlags (); mergeTolerance 1e-6;'''.replace('NEAR', near))
 
 
 def numbers(text):
@@ -87,13 +94,13 @@ def field(a):
     return f'nonuniform List<{"scalar" if a.ndim == 1 else "vector"}> {len(a)}\n(\n' + '\n'.join((f'{v:.6g}' for v in a) if a.ndim == 1 else (f'({u:.5g} {v:.5g} {w:.5g})' for u, v, w in a)) + '\n)'
 
 
-def start(folder):
+def start(folder, ground=S.height):
     """Still water on the land, a flowing river, and the levee line between them."""
     inside, patch = centres(folder)
     land = lambda p: p[:, 1] < S.line(p[:, 0]); level = lambda p: np.where(land(p), S.LAND_WATER, S.RIVER); thick = .4
     wet = lambda p: np.clip((level(p) - p[:, 2]) / thick + .5, 0, 1)
     def speed(p):
-        h = S.height(p[:, 0], p[:, 1]); d = np.maximum(-h, .05); up = np.clip((p[:, 2] - h) / d, 0, 1); u = np.where(land(p), 0, 2.2 * np.minimum(d / 14, 1) ** .6 * 1.14 * up ** (1 / 7)) * (wet(p) > .5); return np.stack([u, 0 * u, 0 * u], 1)
+        h = ground(p[:, 0], p[:, 1]); d = np.maximum(-h, .05); up = np.clip((p[:, 2] - h) / d, 0, 1); u = np.where(land(p), 0, 2.2 * np.minimum(d / 14, 1) ** .6 * 1.14 * up ** (1 / 7)) * (wet(p) > .5); return np.stack([u, 0 * u, 0 * u], 1)
     pressure = lambda p: np.where(wet(p) > .5, WATER, AIR) * G * level(p)
     rest = lambda p: np.where(wet(p) > .5, WATER * G * (level(p) - p[:, 2]), 0)       # pressure of still water; water coming in pays for its speed
     def write(name, kind, dims, internal, **b): put(folder, f'0/{name}', f'dimensions {dims}; internalField {internal};\nboundaryField {{\n' + '\n'.join(f'{k} {{ {v} }}' for k, v in b.items()) + '\n}', kind)
@@ -112,14 +119,20 @@ def series(v, kind='scalar'):
     return 'table (' + ' '.join(f'({t} {w(a)})' for t, a in [*v, (1e6, v[-1][1])]) + ')'
 
 
-def vessel(folder, name, t0=0., smear=.9):
+# Erosion: mm an hour per pascal (4.55 is the middle value for silt in the Corps table), how much faster the ground changes than in reality,
+# the stress below which nothing moves (Pa), the steepest bank that stands (rise over run), and when it may begin (s)
+WEAR = dict(erodibility=4.55, speedUp=540., threshold=5., steepest=1., erodeFrom=70.)
+
+
+def vessel(folder, name, t0=0., smear=.9, wear=None):
     """The fvOptions file: the vessel, its plan, and a cap on stray air jets."""
     c = TRIES[name]; v = c['vessel']; later = lambda s: [(t + t0, a) for t, a in s] if isinstance(s, list) else s; mass = WATER * v['length'] * v['beam'] * v['light'] * v['block']; on = c.get('present', True)
+    extra = '' if wear is None else f' floor "{Path(folder).resolve()}/constant/floor.dat"; ' + ' '.join(f'{k} {v};' for k, v in {**WEAR, **wear}.items())
     put(folder, 'constant/fvOptions', f'''vessel
 {{ type freeVessel; active yes; selectionMode all; present {'true' if on else 'false'}; length {v['length']}; beam {v['beam']}; depth {v['depth']}; bow {v['bow']}; stern {v['stern']}; bilge {v['bilge']}; rake {v['rake']};
   mass {mass:.0f}; smear {smear}; release {t0 + c.get('hold', 0.)}; start ({' '.join(map(str, c.get('start', (0, 0, 0))))}); ground "{Path(folder).resolve()}/constant/ground.dat"; sinkSpeed {c.get('bob', .1)}; followWater {'true' if 'bob' in c else 'false'}; stiffness {c.get('soil', (1.5e5, .35))[0]}; friction {c.get('soil', (1.5e5, .35))[1]};
   draft {series(later([(0, v['light'])] + [s for s in c.get('sink', [])]))}; push {series(later(c.get('push', 0.)))}; turn {series(later(c.get('turn', 0.)))}; ahead {series(later(c.get('ahead', 0.)))};
-  goal {series(later(c.get('goal', (0, 0, 0))), 'vector')}; gapY -9; gapLow -40; gapHigh 24; gapThick 2.5; mapEvery 1; mapCell 1.25; }}''')
+  goal {series(later(c.get('goal', (0, 0, 0))), 'vector')}; gapY -9; gapLow {c.get('gap', (-40, 24))[0]}; gapHigh {c.get('gap', (-40, 24))[1]}; gapThick 2.5; mapEvery 1; mapCell 1.25;{extra} }}''')
 
 
 def control(folder, end, dt=.02, keep=30., begin='latestTime', courant=1., form='binary'):
@@ -142,9 +155,9 @@ PIMPLE { momentumPredictor yes; nOuterCorrectors 1; nCorrectors 2; nNonOrthogona
     put(folder, 'constant/g', 'dimensions [0 1 -2 0 0 0 0]; value (0 0 -9.81);', 'uniformDimensionedVectorField')
 
 
-def build(folder, cell=2.5):
-    folder = Path(folder); shutil.rmtree(folder, ignore_errors=True); folder.mkdir(parents=True); numerics(folder); control(folder, 1, begin='startTime', form='ascii'); mesh(folder, cell)
-    sh(folder, 'blockMesh'); sh(folder, 'snappyHexMesh', '-overwrite'); sh(folder, 'checkMesh'); (folder / '0').mkdir(exist_ok=True); start(folder); vessel(folder, 'open', smear=.36 * cell); (folder / 'cell.json').write_text(json.dumps(dict(cell=cell)))
+def build(folder, cell=2.5, mobile=None, name='open', wear=None):
+    folder = Path(folder); shutil.rmtree(folder, ignore_errors=True); folder.mkdir(parents=True); numerics(folder); control(folder, 1, begin='startTime', form='ascii'); mesh(folder, cell, mobile)
+    sh(folder, 'blockMesh'); sh(folder, 'snappyHexMesh', '-overwrite'); sh(folder, 'checkMesh'); (folder / '0').mkdir(exist_ok=True); start(folder, GROUNDS[mobile or 'hole']); vessel(folder, name, smear=.36 * cell, wear=({} if wear is None else wear) if mobile else None); (folder / 'try.json').write_text(json.dumps(dict(name=name, begin=0., end=TRIES[name]['end'], mobile=mobile, wear=wear))); (folder / 'cell.json').write_text(json.dumps(dict(cell=cell)))
     print(re.findall(r'cells:\s+\d+', (folder / 'log.checkMesh').read_text()), re.findall(r'(Mesh OK|Failed \d+)', (folder / 'log.checkMesh').read_text()))
 
 
@@ -164,7 +177,7 @@ def attempt(folder, name, source):
 
 
 if __name__ == '__main__':
-    p = argparse.ArgumentParser(); p.add_argument('what', choices=('build', 'run', 'try')); p.add_argument('folder'); p.add_argument('name', nargs='?'); p.add_argument('--end', type=float); p.add_argument('--cell', type=float, default=2.5); p.add_argument('--from', dest='source'); p.add_argument('--courant', type=float, default=1.); a = p.parse_args()
-    if a.what == 'build': build(a.folder, a.cell)
+    p = argparse.ArgumentParser(); p.add_argument('what', choices=('build', 'run', 'try')); p.add_argument('folder'); p.add_argument('name', nargs='?'); p.add_argument('--end', type=float); p.add_argument('--cell', type=float, default=2.5); p.add_argument('--from', dest='source'); p.add_argument('--courant', type=float, default=1.); p.add_argument('--mobile', choices=tuple(GROUNDS), help='let this starting ground wash away'); p.add_argument('--wear', type=json.loads, help='changes to WEAR, as JSON'); a = p.parse_args()
+    if a.what == 'build': build(a.folder, a.cell, a.mobile, a.name or 'open', a.wear)
     elif a.what == 'try': attempt(a.folder, a.name, a.source)
     else: run(a.folder, a.end or json.loads((Path(a.folder) / 'try.json').read_text())['end'], courant=a.courant)

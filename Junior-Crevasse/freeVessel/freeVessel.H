@@ -58,7 +58,19 @@ class freeVessel : public cellSetOption
     scalar every_, next_, mapCell_, top_;
     void maps(const scalarField& rho, const vectorField& U);
 
+    // Ground that can wash away: it fills cells of the mesh down to a floor, and the flow over it wears it down
+    bool mobile_, mobileOn_;
+    List<scalar> floor_;
+    scalar rate_, threshold_, steepest_, begin_, rough_, lastWear_, lost_;
+    scalarField s_;                             // share of each cell that is soil
+    scalarField pull_, samples_;                // stress on the bed, added up since the last change of the ground
+    scalarField shown_; scalar shownTime_;      // and averaged for the maps
+    void fill();
+    void feel(const scalarField& rho, const vectorField& U);
+    void wear();
+
     scalar height(const scalar x, const scalar y) const;
+    scalar floorHeight(const scalar x, const scalar y) const;
     //- Half the beam at a place along the hull and a height over the keel
     scalar half(const scalar xl, const scalar zl) const;
     scalar distance(const point& p) const;
