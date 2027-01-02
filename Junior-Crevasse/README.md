@@ -91,7 +91,7 @@ Same 32 m (105 ft) gap, ship free to move, averaged over 30 seconds (80 to 110 s
 | Upstream end of the levee, mean (top 5%) | 10 (33) Pa | 22 (104) Pa |
 | Downstream end of the levee, mean (top 5%) | 34 (97) Pa | 15 (46) Pa |
 
-She cuts the flow nearly in half but the water under and beside her still scours the floor just as hard. In this wider gap she swung 44 degrees past square to the levee, with her bow by the upstream end, and that is the end that gets the extra stress. In the 66 ft slot she lay the other way in, and the downstream end took it. So which bank suffers depends on how she lies.
+She cuts the flow nearly in half but the water under and beside her still scours the floor just as hard. In this wider gap she swung 44 degrees past square to the levee, with her bow by the upstream end, and that is the end that gets the extra stress. In the 66 ft slot she was held closer to square, 12 to 19 degrees past it until about 34 hours, with the open water on her downstream side, and the downstream end took it. So which bank suffers depends on how she lies.
 
 ## How it works
 
