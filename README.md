@@ -29,4 +29,9 @@ This branch holds results only. The code and guides are on the branch `crevasse-
 
 Unzipped folders open with `splay.result(folder)` or `fine.result(folder)`. `every-2-days/day-*.npy` are film frames thinned from twice a day, at half precision: water depth, speed x and y, new mud (kg/m2).
 
+## Films and slides, Rip rap
+
+`Films-and-slides/` has the full-size films and the PowerPoint. Google Drive holds smaller copies of the films and a PDF of the slides.
+`Rip-rap/riprap-last-3d.zip` has the mesh and last 3D state (0.72 s) of the rip rap patch (OpenFOAM with moving rocks). Its setup and the path of every rock are in Drive.
+
 `pack_junior.py` and `pack_caernarvon.py` made these files.
