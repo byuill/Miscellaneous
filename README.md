@@ -12,7 +12,9 @@ This branch holds results only. The code and guides are on the branch `crevasse-
 | `junior-scuttled` | Ship laid side on, then sunk |
 | `junior-barge` | River barge, then sunk |
 | `junior-tug` | Harbor tug |
-| `junior-bare` | Ground that washes away, no ship |
+| `junior-bare` | Ground that washes away, 66 ft starting hole, no ship |
+| `washing-ship` | Same ground and hole, with the *Inspector* bow in |
+| `washing-ship-double-speed` | The same again with erosion sped up 1080 times and not 540, as a check |
 
 `*-maps.zip` has the case setup, the ship's log and one map a second. `*-last-3d.zip` has the mesh and the last full 3D flow, split over two processors; unzip both into one folder to carry a run on (`python junior.py run FOLDER --end SECONDS`). Full 3D flow at earlier times was not kept.
 
