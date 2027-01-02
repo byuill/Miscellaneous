@@ -1,0 +1,32 @@
+# Run output for the 1927 crevasse models
+
+This branch holds results only. The code and guides are on the branch `crevasse-1927`. The two share no history, so do not merge them.
+
+## Junior (OpenFOAM v1912, `interFoam` with the `freeVessel` library)
+
+| File | What was run |
+|---|---|
+| `junior-open` | The 100 ft gap, no vessel |
+| `junior-inspector` | Ship bow in, firm banks that do not wash away |
+| `junior-swung` | Same, soft banks (the one in the slides) |
+| `junior-scuttled` | Ship laid side on, then sunk |
+| `junior-barge` | River barge, then sunk |
+| `junior-tug` | Harbor tug |
+| `junior-bare` | Ground that washes away, no ship |
+
+`*-maps.zip` has the case setup, the ship's log and one map a second. `*-last-3d.zip` has the mesh and the last full 3D flow, split over two processors; unzip both into one folder to carry a run on (`python junior.py run FOLDER --end SECONDS`). Full 3D flow at earlier times was not kept.
+
+- **Ship log** `vessel/vessel-*.dat`: plain text, the first line names the columns. Metres, seconds, newtons, degrees.
+- **Maps** `vessel/maps/<second>.bin`: read with `view.load(file)` in `Junior-Crevasse/view.py`. Water height, surface speed x and y, speed near the bed x and y. Runs where the ground can change also have ground height and bed stress (hundreds of pascals).
+
+## Caernarvon (`Crevasse-1927/splay.py`, `fine.py`, `futures.py`)
+
+| File | What was run |
+|---|---|
+| `caernarvon-100m.zip` | 80 days of 1927 on 100 m squares |
+| `caernarvon-20m.zip` | 80 days of 1927 on 20 m squares |
+| `caernarvon-2011-*.zip` | 1927 to 2011: breach left alone, closed, kept open |
+
+Unzipped folders open with `splay.result(folder)` or `fine.result(folder)`. `every-2-days/day-*.npy` are film frames thinned from twice a day, at half precision: water depth, speed x and y, new mud (kg/m2).
+
+`pack_junior.py` and `pack_caernarvon.py` made these files.
