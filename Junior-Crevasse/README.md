@@ -42,38 +42,48 @@ No record of the width, depth or flow of the real crevasse was found. Treat the 
 
 ![Ground washed out with and without the ship](scour.png)
 
-A second set of runs lets the levee and the ground wear down. The ship sits bow in, in a 20 m (66 ft) slot just wider than she is, and the same slot is run without her.
+A second set of runs lets the levee and the ground wear down. The ship sits bow in, in a 20 m (66 ft) slot just wider than she is, and the same slot is run without her. These are the finer, slower runs of January 2, 2027. They replace an earlier pair that got one thing wrong (see *What the finer grid changed*).
 
 | Hours, if the levee is silt | Gap with the ship | Gap, no ship | Flow with the ship | Flow, no ship |
 |---|---|---|---|---|
-| 0 | 20.5 m (67 ft) | 20.5 m | under 10 m3/s | 180 m3/s |
-| 14 | 23.5 m (77 ft) | 30.5 m (100 ft) | 35 m3/s | 540 m3/s |
-| 27 | 30.5 m (100 ft) | 45 m (148 ft) | 155 m3/s | 840 m3/s |
-| 46 | 48 m (157 ft) | not run | 405 m3/s | not run |
+| 0 | 20.5 m (67 ft) | 20.5 m (67 ft) | near 0 | 130 m3/s |
+| 14 | 32.5 m (107 ft) | 36 m (118 ft) | 145 m3/s | 580 m3/s |
+| 28 | 54 m (177 ft) | 53 m (174 ft) | 540 m3/s | 810 m3/s |
+| 46 | 69 m (227 ft) | not run | 790 m3/s | not run |
+| 67, at rest | 81 m (266 ft) | not run | 920 m3/s | not run |
 
-- **First she was a plug.** For the first hours little water got past and little soil moved.
-- **Then she aimed the water.** It cut a trench between her bow and the downstream end of the levee. By 38 hours that end had gone back 16.5 m and the upstream end 4.5 m. With no ship the two ends went back about equally (13 and 11.5 m at 27 hours).
-- **Then the gap outgrew her.** Near 38 hours she lost her hold and began to swing stern around, as the real ship did. She was still swinging when the run stopped.
+- **She held back the water, but not the widening.** At 14 hours a quarter as much water got through as with no ship. But the gap was only 10% narrower, and by 28 hours it was the same.
+- **Water dug past both sides of her.** It squeezed between hull and levee and cut two trenches. Both ends of the levee went back about equally.
+- **Then the gap outgrew her.** From about 38 hours she swung stern around, went past the angle where she ended up, swung back and grounded.
+- **She came to rest 37 degrees past square to the levee** (heading -127). Nobody steered her there. The ship in the photo of April 24, 1927 was matched by eye at about 35 degrees. The gap is not a match: 266 ft in the model against roughly 90 to 130 ft scaled from the photo. The real ship was photographed a day after she hit, so she swung sooner and in a narrower gap than here.
 
-**How it works.** Soil fills the cells below the ground line, and water is held still there. Each quarter second the ground drops at `erodibility x (bed stress - 5 Pa)`, slopes steeper than 1:1 slump, and the cells are refilled. Bed stress comes from the speed of the water near the ground and a roughness of 1 cm. Middle erodibilities are from Table 2 of Moree (2023): silty sand 27.7, silt 4.55, silty clay 1.57, lean clay 0.63 (mm/h)/Pa.
+**How it works.** Soil fills the cells below the ground line, and water is held still there. Each quarter second the ground drops at `erodibility x (bed stress - 5 Pa)`, slopes steeper than 1:1 slump, and the cells are refilled. Bed stress comes from the speed of the water near the ground and a roughness of 1 cm. Middle erodibilities are from Table 2 of Moree (2023): silty sand 27.7, silt 4.55, silty clay 1.57, lean clay 0.63 (mm/h)/Pa. The mesh has 658,000 cells, 1 m wide by 0.4 m tall around the gap.
 
-**Read the hours loosely.** Erosion is sped up 540 times to fit days into minutes. Wear goes with erodibility times time, so lean clay takes about 7 times as long as silt (the last row becomes 14 days) and silty sand about a sixth. What soil this levee was made of was not found.
+**Read the hours loosely.** Erosion is sped up 270 times to fit days into minutes. Wear goes with erodibility times time, so lean clay takes about 7 times as long as silt and silty sand about a sixth. What soil this levee was made of was not found.
 
-**Checks**
+**What the finer grid changed.** Three runs with the ship, at 25 hours:
+
+| Run | Gap | Flow | Soil lost | Upstream end went back | Downstream end |
+|---|---|---|---|---|---|
+| 1.25 m cells, sped up 540 times (old) | 29 m | 140 m3/s | 3,500 m3 | 0 m | 8 m |
+| 1 m cells, sped up 540 times | 46 m | 370 m3/s | 11,800 m3 | 12 m | 13 m |
+| 1 m cells, sped up 270 times (used) | 50 m | 450 m3/s | 14,800 m3 | 14.5 m | 14.5 m |
+
+On the old grid the slit on her upstream side was too narrow for the cells and stayed shut, so all the water went down the other side. That gave a false result, that she turned the water on the downstream bank. The grid made most of the difference, the speed the rest. A still finer grid or slower run could shift the hours again, most likely making them shorter.
+
+**Other checks**
 
 | | Model | Compared with |
 |---|---|---|
-| Stress on the river bed | 17.5 Pa | 17.8 Pa by hand |
-| Soil lost, from the maps | 12,657 m3 | 12,671 m3 in the running total |
-| Flow through the 32 m gap with the new ground, not eroding | 378 m3/s | 421 m3/s with the old ground |
-| Gap at 47 hours with erosion sped up 1080 times | 41 m | 49 m at 540 times |
-
-The last line matters. At double speed the order of events is the same, but it runs behind by about a fifth, because the ship and the water have less time to respond. At true speed it would probably run somewhat ahead of the table.
+| Stress on the river bed (old grid) | 17.5 Pa | 17.8 Pa by hand |
+| Soil lost, from the maps | 49,390 m3 | 49,384 m3 in the running total |
+| Flow through the 32 m gap with the new ground, not eroding (old grid) | 378 m3/s | 421 m3/s with the old ground |
 
 **Limits**
 
 - Erosion only. Washed soil vanishes, so there is no sandbar on the land side and no soil filling the hole again.
-- The ground cannot drop below 11.5 m under the river. The deepest spot got there after about 45 hours with the ship and 20 hours without.
+- The ground can wash down to 17.4 m (57 ft) under the river. By the end 137 m2 of the hole had reached that depth.
+- Only an oval about 148 by 100 m around the gap can wash. On the land side the scour reached its edge, where the water drops over a false step.
 - The starting slot, its depth and the soil are guesses, and the soil is the same everywhere. Real levees have sod, roots and sand layers.
 - Her hull does not plough the soil or press it down.
 - The river level and the water on the land stay fixed.
@@ -91,7 +101,7 @@ Same 32 m (105 ft) gap, ship free to move, averaged over 30 seconds (80 to 110 s
 | Upstream end of the levee, mean (top 5%) | 10 (33) Pa | 22 (104) Pa |
 | Downstream end of the levee, mean (top 5%) | 34 (97) Pa | 15 (46) Pa |
 
-She cuts the flow nearly in half but the water under and beside her still scours the floor just as hard. In this wider gap she swung 44 degrees past square to the levee, with her bow by the upstream end, and that is the end that gets the extra stress. In the 66 ft slot she was held closer to square, 12 to 19 degrees past it until about 34 hours, with the open water on her downstream side, and the downstream end took it. So which bank suffers depends on how she lies.
+She cuts the flow nearly in half but the water under and beside her still scours the floor just as hard. In this wider gap she swung 44 degrees past square to the levee, with her bow by the upstream end, and that is the end that gets the extra stress. This is one position of the ship on the coarser grid, so treat it as a snapshot. The washing runs above, on the finer grid, show both ends going back about equally.
 
 ## How it works
 
@@ -132,11 +142,13 @@ python junior.py build runs/open && python junior.py run runs/open --end 140
 python junior.py try runs/barge barge --from runs/open && python junior.py run runs/barge
 python view.py runs/barge look.png 3                    # quick look
 python film.py runs/barge barge.mp4 --full 420          # film (needs pyvista and ffmpeg)
-python junior.py build runs/dug dug --mobile notch && python junior.py run runs/dug --end 390   # ground washes away, ship bow in
-python junior.py build runs/bare bare --mobile notch && python junior.py run runs/bare --end 260 # the same, no ship
-python scour.py runs/dug look.png 3                     # quick look and numbers
-python scour_film.py runs/dug scour.mp4                 # film
-python scour_figure.py runs/dug runs/bare scour.png     # the figure above
+python junior.py build runs/slow dug --mobile notch --cell 2 --deep -17.4 --oval 74 50 -11 --every 2 --wear '{"speedUp":270}'
+python long_run.py runs/slow 1500                       # ground washes away, ship bow in; 6.5 hours, can be stopped and started again
+python junior.py build runs/slowbare bare --mobile notch --cell 2 --deep -17.4 --oval 74 50 -11 --every 2 --wear '{"speedUp":270}'
+python long_run.py runs/slowbare 540                    # the same, no ship
+python scour.py runs/slow look.png 3                    # quick look and numbers
+python scour_film.py runs/slow scour.mp4 --speed 25     # film
+python scour_figure.py runs/slow runs/slowbare scour.png
 python report.py runs                                   # results.json
 ```
 
