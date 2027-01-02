@@ -3,7 +3,9 @@
 The 3D view from film.py, with the levee redrawn as it wears, and a small map of how deep the water has dug.
 """
 import argparse
+import json
 import subprocess
+from pathlib import Path
 
 import matplotlib
 import numpy as np
@@ -17,21 +19,23 @@ import scene as S
 import scour
 import view
 
-PATCH = (-69.75, 73.5, -52.5, 36.)           # the part of the ground that is redrawn, x and y
 DIG = matplotlib.colors.LinearSegmentedColormap.from_list('dig', ['#cdbf9f', '#d9a35b', '#b4552d', '#6d1f1a', '#2b0d12'])
 
 
 class Scour(film.Film):
-    land, clear = staticmethod(S.notch), staticmethod(lambda x, y: -62 < x < 66 and -48 < y < 34)
+    land = staticmethod(S.notch)
 
     def __init__(self, folder, **k):
-        self.wear = scour.info(folder)[1]; self.patch = None; super().__init__(folder, **k)
+        self.wear = scour.info(folder)[1]; self.patch = None; c = json.loads((Path(folder) / 'cell.json').read_text()); a, b, m = c.get('oval', (66., 42., -8.)); self.deep = 7 if c.get('deep', -11.5) > -12 else 14
+        self.box = (-a - 3.75, a + 7.5, m - b - 2.5, m + b + 2.)          # the part of the ground that is redrawn, x and y
+        self.clear = lambda x, y: -a + 4 < x < a and m - b + 2 < y < m + b; super().__init__(folder, **k)
 
     def sink(self, x, y, z):
+        PATCH = self.box
         return np.where((x > PATCH[0] + .8) & (x < PATCH[1] - .8) & (y > PATCH[2] + .8) & (y < PATCH[3] - .8), z - 14, z)
 
     def set_up(self):
-        super().set_up(); x = np.arange(PATCH[0], PATCH[1] + .1, .6); y = np.arange(PATCH[2], PATCH[3] + .1, .6); self.gx, self.gy = np.meshgrid(x, y, indexing='ij'); self.first = S.notch(self.gx, self.gy); self.rough = gaussian_filter(np.random.default_rng(2).normal(size=self.gx.shape), 1.3) * 3
+        super().set_up(); PATCH = self.box; x = np.arange(PATCH[0], PATCH[1] + .1, .6); y = np.arange(PATCH[2], PATCH[3] + .1, .6); self.gx, self.gy = np.meshgrid(x, y, indexing='ij'); self.first = S.notch(self.gx, self.gy); self.rough = gaussian_filter(np.random.default_rng(2).normal(size=self.gx.shape), 1.3) * 3
 
     def scene(self, t, dt):
         a = self.map(t); self.ground = a[5]; gy, gx = np.gradient(a[5], self.y[1] - self.y[0]); self.edge = .07 + np.where(abs(self.X) > 60, 1.5, .55) * np.hypot(gx, gy) + 5 * (a[5] > .2); h = self.x[1] - self.x[0]
@@ -43,7 +47,7 @@ class Scour(film.Film):
 
 def inset(f, t, s, size=430):
     """Map seen from above: metres dug, the water's edge, and the ship."""
-    i = int(np.argmin(abs(f.t - t))); a = view.load(f.M[i])[2]; x0, x1, y0, y1 = -50, 62, -52, 50; n = 4; gx, gy = np.meshgrid(np.linspace(x0, x1, (x1 - x0) * n), np.linspace(y1, y0, (y1 - y0) * n)); h = f.x[1] - f.x[0]; at = lambda q: map_coordinates(q, [(gy - f.y[0]) / h, (gx - f.x[0]) / h], order=1, mode='nearest'); z = at(a[5]); dug = np.maximum(S.notch(gx, gy) - z, 0); col = DIG(np.clip(dug / 7, 0, 1))[..., :3]; col[dug < .15] = (.80, .76, .68); col[(z > 0)] = (.44, .50, .28); col[(z < -6) & (dug < .15)] = (.49, .41, .29)
+    i = int(np.argmin(abs(f.t - t))); a = view.load(f.M[i])[2]; x0, x1, y0, y1 = (-50, 62, -52, 50) if f.deep == 7 else (-58, 72, -62, 56); n = 4; gx, gy = np.meshgrid(np.linspace(x0, x1, (x1 - x0) * n), np.linspace(y1, y0, (y1 - y0) * n)); h = f.x[1] - f.x[0]; at = lambda q: map_coordinates(q, [(gy - f.y[0]) / h, (gx - f.x[0]) / h], order=1, mode='nearest'); z = at(a[5]); dug = np.maximum(S.notch(gx, gy) - z, 0); col = DIG(np.clip(dug / f.deep, 0, 1))[..., :3]; col[dug < .15] = (.80, .76, .68); col[(z > 0)] = (.44, .50, .28); col[(z < -6) & (dug < .15)] = (.49, .41, .29)
     im = Image.fromarray((col * 255).astype('uint8')).resize((size, int(size * (y1 - y0) / (x1 - x0))), Image.LANCZOS); d = ImageDraw.Draw(im); k = size / (x1 - x0)
     if f.with_ship: d.polygon([((a - x0) * k, (y1 - b) * k) for a, b in view.outline(f.v, s)], fill=(30, 27, 25), outline=(255, 255, 255))
     return im
@@ -56,14 +60,15 @@ def frame(f, t, dt, i, title, lines, h):
     for k, (n, v) in enumerate((('Time, if the levee is silt', clock(hrs)), ('Time, if it is lean clay', clock(hrs * scour.SOILS['silt'] / scour.SOILS['lean clay'])), ('Levee missing at the water line', f'{get(2) * 3.2808:.0f} ft'), ('Water through the gap', f'{max(get(6), 0) * 35.3147:,.0f} ft\u00b3/s'.replace(f'{max(get(6), 0) * 35.3147:,.0f}', f'{round(max(get(6), 0) * 35.3147, -2):,.0f}')))): d.text((74, 158 + 40 * k), n, font=F(23), fill=(205, 192, 172)); d.text((614, 154 + 40 * k), v, font=F(26, True), fill=(236, 156, 92), anchor='ra')
     m = inset(f, t, s); x, y = W - m.width - 48, H - m.height - 92; d.rounded_rectangle((x - 16, y - 50, W - 32, H - 30), 14, fill=(24, 19, 15, 218)); d.text((x, y - 40), 'How deep the water has dug', font=F(23, True), fill='white'); o.paste(m, (x, y))
     for k in range(200): d.rectangle((x + k, H - 78, x + k + 1, H - 62), fill=tuple(int(255 * c) for c in DIG(k / 200)[:3]))
-    d.text((x + 212, H - 82), '0 to 23 ft', font=F(19), fill=(205, 192, 172)); note = 'OpenFOAM model. Soil and starting hole are guesses. Erosion is sped up 540 times'; w = d.textlength(note, font=F(20)); d.rounded_rectangle((34, H - 66, 62 + w, H - 26), 8, fill=(24, 19, 15, 180)); d.text((48, H - 58), note, font=F(20), fill='white'); return Image.alpha_composite(im, o).convert('RGB')
+    d.text((x + 212, H - 82), f'0 to {f.deep * 3.2808:.0f} ft', font=F(19), fill=(205, 192, 172)); note = f'OpenFOAM model. Soil and starting hole are guesses. Erosion is sped up {f.wear["speedUp"]:.0f} times'; w = d.textlength(note, font=F(20)); d.rounded_rectangle((34, H - 66, 62 + w, H - 26), 8, fill=(24, 19, 15, 180)); d.text((48, H - 58), note, font=F(20), fill='white'); return Image.alpha_composite(im, o).convert('RGB')
 
 
-TITLES = {'dug': ('The Inspector in the gap', [(0, 'Ground held still while she settles in'), (70, 'The ground starts to wash away'), (125, 'Water digs in past her bow'), (200, 'The downstream bank goes fastest'), (318, 'The gap outgrows her: she starts to swing')]), 'bare': ('The same hole, no ship', [(0, 'Ground held still'), (70, 'The ground starts to wash away'), (130, 'Both banks wash back')])}
+TITLES = {'dug long': ('The Inspector in the gap', [(0, 'Ground held still while she settles in'), (70, 'The ground starts to wash away'), (135, 'Water digs in past both sides of her'), (300, 'Both banks wash back'), (545, 'The gap outgrows her: she swings'), (745, 'She grounds again and slows'), (880, 'At rest')]), 'bare long': ('The same hole, no ship', [(0, 'Ground held still'), (70, 'The ground starts to wash away'), (130, 'Both banks wash back')]),
+          'dug': ('The Inspector in the gap', [(0, 'Ground held still while she settles in'), (70, 'The ground starts to wash away'), (125, 'Water digs in past her bow'), (200, 'The downstream bank goes fastest'), (318, 'The gap outgrows her: she starts to swing')]), 'bare': ('The same hole, no ship', [(0, 'Ground held still'), (70, 'The ground starts to wash away'), (130, 'Both banks wash back')])}
 
 
 def make(folder, out, speed=12., fps=30, start=55., end=None, still=None, story=None, look='land'):
-    f = Scour(folder, look=look); title, lines = story or TITLES[f.name]; h = scour.history(folder, 2); end = end or f.t[-1]; dt = speed / fps
+    f = Scour(folder, look=look); title, lines = story or TITLES.get(f.name + (' long' if f.deep > 7 else '')) or TITLES[f.name]; h = scour.history(folder, 2); end = end or f.t[-1]; dt = speed / fps
     if still is not None:
         for k in range(6): f.scene(still - 1 + k * .2, .2)
         frame(f, still, .2, .5, title, lines, h).save(out); return

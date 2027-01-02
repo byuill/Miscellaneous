@@ -34,7 +34,7 @@ def width(x, y, h, level=0.):
 def history(folder, every=5):
     c, w = info(folder); q = view.series(folder); out = []
     for m in view.maps(folder)[::every]:
-        x, y, a = view.load(m); t = float(m.stem); X, Y = np.meshgrid(x, y); near = (abs(X) < 66) & (Y < 34) & (Y > -51); b, (lo, hi) = width(x, y, a[5]); k = abs(q[:, 0] - t) < 3
+        x, y, a = view.load(m); t = float(m.stem); X, Y = np.meshgrid(x, y); near = (abs(X) < 74) & (Y > -61); b, (lo, hi) = width(x, y, a[5]); k = abs(q[:, 0] - t) < 3
         out.append((t, float(hours(t, w)), b, lo, hi, float(np.maximum(S.notch(X, Y) - a[5], 0)[near & (Y < 20)].max()), float(q[k, 14].mean()), float(np.interp(t, q[:, 0], q[:, 3])), float(np.interp(t, q[:, 0], q[:, 18])), float(np.interp(t, q[:, 0], q[:, 1])), float(np.interp(t, q[:, 0], q[:, 2]))))
     return np.array(out)         # time, hours in silt, width, low x, high x, deepest dig, flow, heading, soil lost, ship x, y
 
