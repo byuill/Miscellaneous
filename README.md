@@ -14,6 +14,7 @@ This branch holds results only. The code and guides are on the branch `crevasse-
 | `junior-tug` | Harbor tug |
 | `junior-bare` | Ground that washes away, 66 ft starting hole, no ship |
 | `washing-ship` | Same ground and hole, with the *Inspector* bow in |
+| `lodged-ship-stress` | Ship in the 105 ft gap, ground held still, for bank stress |
 | `washing-ship-double-speed` | The same again with erosion sped up 1080 times and not 540, as a check |
 
 `*-maps.zip` has the case setup, the ship's log and one map a second. `*-last-3d.zip` has the mesh and the last full 3D flow, split over two processors; unzip both into one folder to carry a run on (`python junior.py run FOLDER --end SECONDS`). Full 3D flow at earlier times was not kept.
