@@ -38,6 +38,61 @@ The flow is the average over the last 40 seconds of each run, except where it sa
 
 No record of the width, depth or flow of the real crevasse was found. Treat the percentages as a comparison between vessels, not as a history.
 
+## When the ground washes away
+
+![Ground washed out with and without the ship](scour.png)
+
+A second set of runs lets the levee and the ground wear down. The ship sits bow in, in a 20 m (66 ft) slot just wider than she is, and the same slot is run without her.
+
+| Hours, if the levee is silt | Gap with the ship | Gap, no ship | Flow with the ship | Flow, no ship |
+|---|---|---|---|---|
+| 0 | 20.5 m (67 ft) | 20.5 m | under 10 m3/s | 180 m3/s |
+| 14 | 23.5 m (77 ft) | 30.5 m (100 ft) | 35 m3/s | 540 m3/s |
+| 27 | 30.5 m (100 ft) | 45 m (148 ft) | 155 m3/s | 840 m3/s |
+| 46 | 48 m (157 ft) | not run | 405 m3/s | not run |
+
+- **First she was a plug.** For the first hours little water got past and little soil moved.
+- **Then she aimed the water.** It cut a trench between her bow and the downstream end of the levee. By 38 hours that end had gone back 16.5 m and the upstream end 4.5 m. With no ship the two ends went back about equally (13 and 11.5 m at 27 hours).
+- **Then the gap outgrew her.** Near 38 hours she lost her hold and began to swing stern around, as the real ship did. She was still swinging when the run stopped.
+
+**How it works.** Soil fills the cells below the ground line, and water is held still there. Each quarter second the ground drops at `erodibility x (bed stress - 5 Pa)`, slopes steeper than 1:1 slump, and the cells are refilled. Bed stress comes from the speed of the water near the ground and a roughness of 1 cm. Middle erodibilities are from Table 2 of Moree (2023): silty sand 27.7, silt 4.55, silty clay 1.57, lean clay 0.63 (mm/h)/Pa.
+
+**Read the hours loosely.** Erosion is sped up 540 times to fit days into minutes. Wear goes with erodibility times time, so lean clay takes about 7 times as long as silt (the last row becomes 14 days) and silty sand about a sixth. What soil this levee was made of was not found.
+
+**Checks**
+
+| | Model | Compared with |
+|---|---|---|
+| Stress on the river bed | 17.5 Pa | 17.8 Pa by hand |
+| Soil lost, from the maps | 12,657 m3 | 12,671 m3 in the running total |
+| Flow through the 32 m gap with the new ground, not eroding | 378 m3/s | 421 m3/s with the old ground |
+| Gap at 47 hours with erosion sped up 1080 times | 41 m | 49 m at 540 times |
+
+The last line matters. At double speed the order of events is the same, but it runs behind by about a fifth, because the ship and the water have less time to respond. At true speed it would probably run somewhat ahead of the table.
+
+**Limits**
+
+- Erosion only. Washed soil vanishes, so there is no sandbar on the land side and no soil filling the hole again.
+- The ground cannot drop below 11.5 m under the river. The deepest spot got there after about 45 hours with the ship and 20 hours without.
+- The starting slot, its depth and the soil are guesses, and the soil is the same everywhere. Real levees have sod, roots and sand layers.
+- Her hull does not plough the soil or press it down.
+- The river level and the water on the land stay fixed.
+
+**Stress on the banks, ground held still**
+
+![Stress on the ground with and without the ship](bank-stress.png)
+
+Same 32 m (105 ft) gap, ship free to move, averaged over 30 seconds (80 to 110 s with the ship, 50 to 80 s without):
+
+| | No ship | With the ship |
+|---|---|---|
+| Flow | 349 m3/s | 189 m3/s |
+| Floor of the gap, mean | 103 Pa | 107 Pa |
+| Upstream end of the levee, mean (top 5%) | 10 (33) Pa | 22 (104) Pa |
+| Downstream end of the levee, mean (top 5%) | 34 (97) Pa | 15 (46) Pa |
+
+She cuts the flow nearly in half but the water under and beside her still scours the floor just as hard. In this wider gap she swung 44 degrees past square to the levee, with her bow by the upstream end, and that is the end that gets the extra stress. In the 66 ft slot she lay the other way in, and the downstream end took it. So which bank suffers depends on how she lies.
+
 ## How it works
 
 - **Water:** `interFoam` (OpenFOAM v1912), water and air in three dimensions, with large eddies resolved. 188,000 cells, 2.5 m wide in the river and 1.25 m wide by 0.5 m tall around the gap.
@@ -63,7 +118,7 @@ The ship follows the same path on all three, to within about half a metre and on
 
 ## Limits
 
-- **The ground does not erode.** The real hole kept growing. Fast water under and around a half-plugged gap would dig, and a sunken hull can be undermined.
+- **The ground does not erode** in the vessel runs in the first table. The real hole kept growing, and a sunken hull can be undermined. See *When the ground washes away*.
 - Vessels move on the flat and up and down, but do not roll or trim.
 - Gaps narrower than about two cells (2.5 m) are blocked or leak too much. The last few percent of leakage is not reliable.
 - The force on a *sunken* hull is not reported: pockets of water trapped under it make it jump about. Forces while afloat are steady.
@@ -77,6 +132,11 @@ python junior.py build runs/open && python junior.py run runs/open --end 140
 python junior.py try runs/barge barge --from runs/open && python junior.py run runs/barge
 python view.py runs/barge look.png 3                    # quick look
 python film.py runs/barge barge.mp4 --full 420          # film (needs pyvista and ffmpeg)
+python junior.py build runs/dug dug --mobile notch && python junior.py run runs/dug --end 390   # ground washes away, ship bow in
+python junior.py build runs/bare bare --mobile notch && python junior.py run runs/bare --end 260 # the same, no ship
+python scour.py runs/dug look.png 3                     # quick look and numbers
+python scour_film.py runs/dug scour.mp4                 # film
+python scour_figure.py runs/dug runs/bare scour.png     # the figure above
 python report.py runs                                   # results.json
 ```
 
@@ -88,3 +148,4 @@ On two cores a run takes 15 to 20 minutes. Vessels are set up in `TRIES` in `jun
 - Library of Congress, [from the air, April 24, 1927](https://www.loc.gov/item/2002695918) and [ship partially blocking the break](https://www.loc.gov/item/2002695920)
 - [Design 1022](https://shipscribe.com/mckellar/pix/1022.html) and [SS Comol Cuba](https://en.wikipedia.org/wiki/SS_Comol_Cuba), the *Inspector*'s later name
 - *Marine Review* on the [230 ft Mississippi barges](https://images.maritimehistoryofthegreatlakes.ca/125050/page/12)
+- Moree (2023), USACE, erodibility of soils, SEDHYD 2023 conference, paper 65, Table 2
