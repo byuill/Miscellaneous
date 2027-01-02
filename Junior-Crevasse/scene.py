@@ -49,9 +49,9 @@ def notch(x, y):
     return np.minimum(height(x, y, False), np.maximum(slot, tip))
 
 
-def floor(x, y, start=notch, deep=-11.5):
+def floor(x, y, start=notch, deep=-11.5, oval=(66., 42., -8.)):
     """How far down the ground may wash away. Equal to the start outside an oval round the gap, so the far ground is fixed."""
-    x, y = np.broadcast_arrays(np.asarray(x, float), np.asarray(y, float)); r = np.sqrt((x / 66) ** 2 + ((y + 8) / 42) ** 2); h = start(x, y); w = smooth((1 - r) / .28); return np.minimum(h, h * (1 - w) + deep * w)
+    x, y = np.broadcast_arrays(np.asarray(x, float), np.asarray(y, float)); r = np.sqrt((x / oval[0]) ** 2 + ((y - oval[2]) / oval[1]) ** 2); h = start(x, y); w = smooth((1 - r) / .28); return np.minimum(h, h * (1 - w) + deep * w)
 
 
 def stl(path, step=1.0, height=height):
